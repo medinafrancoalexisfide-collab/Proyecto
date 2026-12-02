@@ -1,5 +1,5 @@
 # Registrarme, iniciar sesión y ver mi nombre
-Hito: verificado (criterios 1–12 con evidencia; espera aceptación de Franco)
+Hito: verificado · ola aceptada por Franco (2026-12-02). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 Un visitante crea su cuenta de cliente, inicia sesión y ve «Hola, <nombre>». Es la base de todo lo que sigue: desde

@@ -17,7 +17,7 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 |---|---|---|---|
 | 0 | Constitución, dominio, estado y README escritos | — | aceptada (Franco, 2026-12-02) |
 | 1 | Abro `turnosaires.runasp.net` y veo un mensaje que Angular trajo de la API | 0 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-1.md` |
-| 2 | Me registro como cliente, inicio sesión y veo «Hola, <nombre>» | 1 | entregada (espera aceptación) · ficha `docs/olas/ola-2.md` |
+| 2 | Me registro como cliente, inicio sesión y veo «Hola, <nombre>» | 1 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-2.md` |
 | 3 | Como cliente, pido un turno eligiendo una fecha libre y recibo mi código | 2 | propuesta |
 | 4 | Como cliente, veo mis turnos con su estado y cancelo el activo | 3 | propuesta |
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | propuesta |
@@ -71,7 +71,7 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Franco revisa la ola 2 (`docs/olas/ola-2.md`): publicada como 0.2.0 y probada por él en producción.
+Ola 2 aceptada. Próximo: ficha de la ola 3 (pedir turno).
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 
