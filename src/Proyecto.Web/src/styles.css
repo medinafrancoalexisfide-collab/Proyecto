@@ -1,1 +1,81 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales: formularios, botones y mensajes. */
+:root {
+  --primario: #0b5cad;
+  --error: #b3261e;
+  font-family: system-ui, sans-serif;
+  color: #1c1c1c;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--primario);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+input {
+  padding: 0.55rem 0.6rem;
+  font: inherit;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primario) 45%, transparent);
+  outline-offset: 2px;
+}
+
+button {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: #fff;
+  background: var(--primario);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secundario {
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  color: var(--primario);
+  background: transparent;
+  border: 1px solid var(--primario);
+}
+
+.error {
+  color: var(--error);
+}
+
+.alerta {
+  padding: 0.5rem 0.75rem;
+  color: var(--error);
+  background: #fdecea;
+  border-radius: 6px;
+}
+
+.alerta p {
+  margin: 0.25rem 0;
+}

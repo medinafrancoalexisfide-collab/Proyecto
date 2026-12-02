@@ -11,6 +11,26 @@ on:
 jobs:
   compilar-y-probar:
     runs-on: ubuntu-latest
+
+    # SQL Server de verdad para las pruebas de integración (gratis: edición Developer en un contenedor).
+    # La clave es solo para este contenedor descartable; no protege nada real.
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2025-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Pruebas-Solo-CI-2026"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Pruebas-Solo-CI-2026' -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      PRUEBAS_SQLSERVER: "Server=localhost,1433;User Id=sa;Password=Pruebas-Solo-CI-2026;TrustServerCertificate=True"
+
     steps:
       - uses: actions/checkout@v5
 

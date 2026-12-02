@@ -16,8 +16,8 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | Ola | Resultado para el usuario | Depende de | Estado |
 |---|---|---|---|
 | 0 | Constitución, dominio, estado y README escritos | — | aceptada (Franco, 2026-12-02) |
-| 1 | Abro `turnosaires.runasp.net` y veo un mensaje que Angular trajo de la API | 0 | entregada (espera aceptación) · ficha `docs/olas/ola-1.md` |
-| 2 | Me registro como cliente, inicio sesión y veo «Hola, <nombre>» | 1 | propuesta |
+| 1 | Abro `turnosaires.runasp.net` y veo un mensaje que Angular trajo de la API | 0 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-1.md` |
+| 2 | Me registro como cliente, inicio sesión y veo «Hola, <nombre>» | 1 | en curso · ficha `docs/olas/ola-2.md` |
 | 3 | Como cliente, pido un turno eligiendo una fecha libre y recibo mi código | 2 | propuesta |
 | 4 | Como cliente, veo mis turnos con su estado y cancelo el activo | 3 | propuesta |
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | propuesta |
@@ -71,7 +71,7 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Franco revisa la ola 1 (`docs/olas/ola-1.md`) y la acepta o pide cambios. Pendiente: ticket de HTTPS (bloquea
-publicar la ola 2, no desarrollarla).
+Ola 2 en curso: ver `docs/olas/ola-2.md`. Pendiente: HTTPS (ticket respondido el 2026-12-02, esperando a soporte;
+bloquea publicar la ola 2, no desarrollarla).
 
 Sitio: `turnosaires.runasp.net` (MonsterASP `site113731`). Repo: `medinafrancoalexisfide-collab/Proyecto` (privado).

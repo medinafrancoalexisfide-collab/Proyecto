@@ -1,13 +1,19 @@
-<main>
-  <h1>Turnos de instalación</h1>
+<header>
+  <a routerLink="/" class="marca">Turnos de instalación</a>
+  <nav>
+    @if (auth.actual(); as s) {
+      <span>Hola, {{ s.nombre }}</span>
+      <button type="button" class="secundario" (click)="auth.salir()">Salir</button>
+    } @else {
+      <a routerLink="/ingresar">Ingresar</a>
+    }
+  </nav>
+</header>
 
-  @if (salud(); as s) {
-    <p class="ok">Hola desde la API · versión {{ s.version }}</p>
-  } @else if (error()) {
-    <p class="error">No se pudo conectar con la API.</p>
-  } @else {
-    <p>Conectando con la API…</p>
-  }
+<main>
+  <router-outlet />
 </main>
 
-<router-outlet />
+<footer>
+  @if (version(); as v) { versión {{ v }} } @else { sin conexión con la API }
+</footer>

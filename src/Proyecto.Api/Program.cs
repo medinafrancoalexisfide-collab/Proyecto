@@ -1,14 +1,101 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Proyecto.Api.Controllers;
+using Proyecto.Api.Data;
+using Proyecto.Api.Models;
+using Proyecto.Api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Base de datos ----------
+// La cadena de conexión sale de configuración (user-secrets en local). Se lee recién cuando se usa la base.
+builder.Services.AddDbContext<AppDbContext>((sp, opciones) =>
+    opciones.UseSqlServer(sp.GetRequiredService<IConfiguration>().GetConnectionString("Default")));
+
+// ---------- Identity: usuarios, roles, contraseñas, bloqueo ----------
+builder.Services
+    .AddIdentityCore<Usuario>(o =>
+    {
+        // Largo antes que complejidad: 8 caracteres, sin obligar mayúsculas ni símbolos.
+        o.Password.RequiredLength = 8;
+        o.Password.RequireDigit = false;
+        o.Password.RequireLowercase = false;
+        o.Password.RequireUppercase = false;
+        o.Password.RequireNonAlphanumeric = false;
+        o.Password.RequiredUniqueChars = 1;
+
+        o.User.RequireUniqueEmail = true;
+
+        // 5 contraseñas malas seguidas bloquean la cuenta 15 minutos (frena a quien prueba claves al azar).
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        o.Lockout.AllowedForNewUsers = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager();
+
+// ---------- JWT ----------
+// Si falta la clave o es corta, la app no arranca (mejor fallar al inicio que firmar tokens débiles).
+builder.Services.AddOptions<JwtOpciones>()
+    .Bind(builder.Configuration.GetSection("Jwt"))
+    .Validate(o => Encoding.UTF8.GetByteCount(o.Clave) >= 32, "Falta Jwt:Clave o tiene menos de 32 caracteres.")
+    .ValidateOnStart();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOpciones>>((o, jwt) =>
+    {
+        o.MapInboundClaims = false; // usa los nombres de claims del token tal cual ("sub", "role", ...)
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Value.Emisor,
+            ValidateAudience = true,
+            ValidAudience = jwt.Value.Audiencia,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.Clave)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "sub",
+            RoleClaimType = "role",
+        };
+    });
+builder.Services.AddAuthorization();
+
+// ---------- Errores ----------
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ManejadorErrores>();
+
+// ---------- Capas: servicios ----------
+builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+// Cabeceras de seguridad. CSP: solo se ejecutan scripts de este mismo sitio (frena la mayoría de los XSS que podrían
+// robar el token). 'unsafe-inline' solo en estilos, porque Angular inyecta los estilos de los componentes.
+app.Use(async (http, next) =>
+{
+    http.Response.Headers.ContentSecurityPolicy =
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'";
+    http.Response.Headers.XContentTypeOptions = "nosniff";
+    await next();
+});
 
 app.UseHttpsRedirection();
 
@@ -16,6 +103,7 @@ app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

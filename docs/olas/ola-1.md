@@ -1,5 +1,5 @@
 # Mostrar un saludo de la API en el sitio publicado
-Hito: verificado (criterios 1–5 con evidencia; espera aceptación de Franco)
+Hito: verificado · ola aceptada por Franco (2026-12-02). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 Probar el camino completo desde el día 1: Angular → API → publicación en MonsterASP, con repo y CI. Si el deploy tiene

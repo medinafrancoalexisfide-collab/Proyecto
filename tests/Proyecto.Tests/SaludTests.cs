@@ -3,7 +3,8 @@ using System.Net.Http.Json;
 
 namespace Proyecto.Tests;
 
-public class SaludTests(SitioFactory factory) : IClassFixture<SitioFactory>
+[Collection("Api")]
+public class SaludTests(ApiFactory factory)
 {
     private readonly HttpClient _cliente = factory.CreateClient();
 
@@ -27,7 +28,7 @@ public class SaludTests(SitioFactory factory) : IClassFixture<SitioFactory>
         var respuesta = await _cliente.GetAsync("/cualquier-cosa");
 
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
-        Assert.Contains(SitioFactory.MarcaIndex, await respuesta.Content.ReadAsStringAsync());
+        Assert.Contains(ApiFactory.MarcaIndex, await respuesta.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -36,6 +37,6 @@ public class SaludTests(SitioFactory factory) : IClassFixture<SitioFactory>
         var respuesta = await _cliente.GetAsync("/api/no-existe");
 
         Assert.Equal(HttpStatusCode.NotFound, respuesta.StatusCode);
-        Assert.DoesNotContain(SitioFactory.MarcaIndex, await respuesta.Content.ReadAsStringAsync());
+        Assert.DoesNotContain(ApiFactory.MarcaIndex, await respuesta.Content.ReadAsStringAsync());
     }
 }

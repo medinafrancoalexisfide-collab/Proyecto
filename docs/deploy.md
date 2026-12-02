@@ -54,6 +54,25 @@ Comprobar: abrir el sitio → «Hola desde la API · versión X».
 | `ERROR_USER_UNAUTHORIZED` (401) | La clave llegó vacía o mal. Pegar con Ctrl+V en `Read-Host -AsSecureString` dentro de la terminal de VS Code deja la variable vacía. | Usar `Get-Credential` (paso 1) y revisar los pasos 3 y 4. No reintentar muchas veces seguidas. |
 | `ERROR_CERTIFICATE_VALIDATION_FAILED` | Pasó una vez, justo después de activar WebDeploy; al rato el certificado (`*.siteasp.net`, Let's Encrypt) validaba bien. Causa exacta no confirmada. | Esperar unos minutos y reintentar. **No** activar `AllowUntrustedCertificate`: mandaría la clave sin comprobar a quién. |
 
+## Base de datos en producción (desde la ola 2)
+
+Las migraciones **no** se aplican solas: Franco revisa y corre el script.
+
+1. Una sola vez: crear la base SQL Server en el panel de MonsterASP y anotar servidor, nombre de base y usuario (la
+   clave no va a ningún archivo del repo).
+2. Cada vez que hay migraciones nuevas, regenerar el script:
+
+   ```powershell
+   dotnet ef migrations script --idempotent --project src/Proyecto.Api --output db/migraciones.sql
+   ```
+
+3. Abrir `db/migraciones.sql` en **SSMS** conectado a la base de MonsterASP, revisarlo y ejecutarlo. Es idempotente:
+   saltea lo que ya está aplicado. Necesita `QUOTED_IDENTIFIER ON`, que SSMS trae por defecto (con `sqlcmd` hay que
+   usar `-I`).
+4. Configuración en el servidor (cadena de conexión `ConnectionStrings:Default` y `Jwt:Clave`): **pendiente de definir
+   cómo**. Opciones a mirar en el panel: variables de entorno del sitio. Ojo: el perfil borra del servidor los archivos
+   que no están en el paquete, así que un `appsettings.Production.json` subido a mano se borraría en el próximo deploy.
+
 ## Alternativa: FTP
 
 1. Generar el paquete:
