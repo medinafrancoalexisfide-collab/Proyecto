@@ -1,12 +1,13 @@
 # Mapa del dominio
 
-Actualizado: 2026-12-02 · commit: (sin repo todavía) · Las rutas marcadas *(a crear)* todavía no existen.
+Actualizado: 2026-12-02 · commit: ola 2 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
+existen.
 
 ## Entidades
 
 | Entidad | Qué es | Dónde vive |
 |---|---|---|
-| Usuario | Cuenta de Identity. Rol `Cliente` o `Administrador`. | `Models/Usuario.cs` *(a crear)* |
+| Usuario | Cuenta de Identity. Rol `Cliente` o `Administrador`. | `Models/Usuario.cs`; reglas en `Services/AuthService.cs` y `Services/CuitValidador.cs` |
 | Turno | Pedido de visita e instalación para una fecha. | `Models/Turno.cs` *(a crear)* |
 | EstadoTurno | Enumeración de estados del turno. | `Models/EstadoTurno.cs` *(a crear)* |
 
@@ -65,8 +66,8 @@ En espera → En presupuesto → Confirmado → Instalado
 
 | Flujo | Quién | Resumen | Ola |
 |---|---|---|---|
-| Registrarse | Visitante | Email, contraseña, nombre, CUIT, teléfono → cuenta `Cliente`. | 2 |
-| Iniciar sesión | Cliente / admin | Email y contraseña → JWT de 60 min. | 2 |
+| Registrarse | Visitante | Email, contraseña, nombre, CUIT, teléfono → cuenta `Cliente` con sesión iniciada. `POST /api/auth/registro` | 2 ✔ |
+| Iniciar sesión | Cliente / admin | Email y contraseña → JWT de 60 min; 5 fallos bloquean 15 min. `POST /api/auth/login` | 2 ✔ |
 | Solicitar turno | Cliente | Elige fecha libre, completa dirección → turno `En espera` con código. | 3 |
 | Ver mis turnos | Cliente | Lista con código, fecha y estado. | 4 |
 | Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. | 4 |

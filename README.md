@@ -28,9 +28,22 @@ No hace: pagos, emails, notificaciones ni catálogo de productos.
 
 ## Cómo correrlo en local
 
-Requisitos: .NET 10 SDK y Node.js 24 LTS. (SQL Server y SSMS se usan desde la ola 2.)
+Requisitos: .NET 10 SDK, Node.js 24 LTS y SQL Server local (`localhost`, autenticación de Windows).
 
-**Pruebas:**
+**Una sola vez: herramientas, secretos y base de desarrollo**
+
+```bash
+dotnet tool restore   # instala dotnet-ef en la versión fijada por el repo
+
+# Secretos de desarrollo (quedan en tu perfil de Windows, fuera del repo)
+dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost;Database=TurnosAires;Trusted_Connection=True;TrustServerCertificate=True" --project src/Proyecto.Api
+dotnet user-secrets set "Jwt:Clave" "<al menos 32 caracteres al azar>" --project src/Proyecto.Api
+
+# Crea la base TurnosAires con las migraciones
+dotnet ef database update --project src/Proyecto.Api
+```
+
+**Pruebas** (crean y borran su propia base `TurnosAires_Tests_*`; no tocan `TurnosAires`):
 
 ```bash
 dotnet test

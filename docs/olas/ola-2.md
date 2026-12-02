@@ -1,5 +1,5 @@
 # Registrarme, iniciar sesión y ver mi nombre
-Hito: implementado (criterios 1–11 verificados en local y CI; falta el 12, publicar con HTTPS)
+Hito: verificado (criterios 1–12 con evidencia; espera aceptación de Franco)
 
 ## Objetivo y alcance
 Un visitante crea su cuenta de cliente, inicia sesión y ve «Hola, <nombre>». Es la base de todo lo que sigue: desde
@@ -99,7 +99,19 @@ Pruebas xUnit escritas primero, contra SQL Server real, salvo donde dice navegad
 - **Script de producción** `db/migraciones.sql` (idempotente): corrido 2 veces sobre una base descartable → sin
   errores, 2 roles, 1 migración, 8 tablas. Necesita `QUOTED_IDENTIFIER ON` (SSMS lo trae así; `sqlcmd` necesita `-I`).
 - **CI** con contenedor SQL Server 2025: run 46974874018 en verde, 39/39 (commit `53e7892`).
-- Pendiente: criterio 12 (publicar, requiere HTTPS).
+- **HTTPS activo** (2026-12-02): certificado Let's Encrypt `*.runasp.net` válido.
+- **Base de producción** (2026-12-02): Franco creó `db84689` en MonsterASP y corrió `db/migraciones.sql` en SSMS
+  («2 filas afectadas», «1 fila afectada»); `SELECT Name FROM AspNetRoles` → Cliente, Administrador. Las advertencias
+  de «900 bytes» en `PK_AspNetUserLogins/UserRoles/UserTokens` son normales en Identity: las claves son dos columnas de
+  hasta 450 caracteres, pero guardan GUIDs de 36. Remote access quedó deshabilitado.
+- **Secretos en el servidor:** variables de entorno `Jwt__Clave` y `ConnectionStrings__Default` (servidor local
+  `db84689.databaseasp.net`) cargadas por Franco en *Scripting → Advanced settings → Environment variables*. La clave JWT
+  la generó con `RandomNumberGenerator` directo al portapapeles (no pasó por el chat).
+- **Publicado 0.2.0** (2026-12-02), comprobado desde afuera sin escribir datos: `/api/salud` → `0.2.0`; login con email
+  inexistente → 401 «Email o contraseña incorrectos» (la app consulta la base de producción); `/api/auth/yo` sin token
+  → 401; CUIT inválido → 400; CSP y `nosniff` presentes por HTTPS.
+- **Criterio 12, prueba de Franco en producción** (2026-12-02): se registró con sus datos, vio «Hola, Franco», recargó
+  y siguió con sesión, salió, volvió a ingresar; con 5 contraseñas malas vio el mensaje de bloqueo de 15 minutos.
 
 ## Decisiones (agregadas al implementar)
 - Bloqueo de cuenta responde `423 Locked` con «Cuenta bloqueada temporalmente…».
@@ -107,8 +119,10 @@ Pruebas xUnit escritas primero, contra SQL Server real, salvo donde dice navegad
 - Si asignar el rol falla, se borra la cuenta recién creada (no quedan cuentas sin rol).
 - `inlineCritical: false` en Angular para respetar la CSP sin `unsafe-inline` en scripts.
 - Versión 0.2.0.
+- **Collation distinto entre ambientes (Franco, 2026-12-02: se deja así).** Local `Modern_Spanish_CI_AS` (distingue
+  acentos); producción `Modern_Spanish_CI_AI` (no los distingue). No afecta las reglas actuales: el CUIT son dígitos e
+  Identity compara emails normalizados.
+- La clave de la base de producción quedó visible en el chat el 2026-12-02; se recomendó a Franco cambiarla.
 
 ## Próximo paso
-Para publicar (cuando haya HTTPS): Franco crea la base en MonsterASP, corre
-`db/migraciones.sql` en SSMS y carga la cadena de conexión y la clave JWT en el servidor (falta ver cómo lo permite el
-panel; ver `docs/deploy.md`).
+Franco revisa y acepta (o no) la ola 2. Después: proponer la ficha de la ola 3 (pedir turno).

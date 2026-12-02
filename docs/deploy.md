@@ -58,20 +58,36 @@ Comprobar: abrir el sitio → «Hola desde la API · versión X».
 
 Las migraciones **no** se aplican solas: Franco revisa y corre el script.
 
-1. Una sola vez: crear la base SQL Server en el panel de MonsterASP y anotar servidor, nombre de base y usuario (la
-   clave no va a ningún archivo del repo).
+1. Una sola vez (hecho el 2026-12-02): base `db84689`. Servidor para la app (acceso local):
+   `db84689.databaseasp.net`. Servidor para SSMS (acceso remoto, solo mientras se usa):
+   `db84689.public.databaseasp.net,1433`. Usuario `db84689`. Collation `Modern_Spanish_CI_AI` (local es `CI_AS`).
 2. Cada vez que hay migraciones nuevas, regenerar el script:
 
    ```powershell
    dotnet ef migrations script --idempotent --project src/Proyecto.Api --output db/migraciones.sql
    ```
 
-3. Abrir `db/migraciones.sql` en **SSMS** conectado a la base de MonsterASP, revisarlo y ejecutarlo. Es idempotente:
-   saltea lo que ya está aplicado. Necesita `QUOTED_IDENTIFIER ON`, que SSMS trae por defecto (con `sqlcmd` hay que
-   usar `-I`).
-4. Configuración en el servidor (cadena de conexión `ConnectionStrings:Default` y `Jwt:Clave`): **pendiente de definir
-   cómo**. Opciones a mirar en el panel: variables de entorno del sitio. Ojo: el perfil borra del servidor los archivos
-   que no están en el paquete, así que un `appsettings.Production.json` subido a mano se borraría en el próximo deploy.
+3. En el panel de la base: **Remote access → Enabled**.
+4. **SSMS** → conectar a `db84689.public.databaseasp.net,1433`, autenticación SQL Server, usuario `db84689`, Cifrar:
+   Obligatorio. Abrir `db/migraciones.sql`, **elegir la base `db84689` en la lista desplegable (no `master`)**,
+   revisarlo y ejecutarlo. Es idempotente: saltea lo ya aplicado. Necesita `QUOTED_IDENTIFIER ON`, que SSMS trae por
+   defecto (con `sqlcmd` hay que usar `-I`). Las advertencias de «900 bytes» en tablas de Identity son normales.
+5. **Remote access → Disabled** al terminar.
+
+## Configuración secreta en el servidor
+
+En el panel del sitio: **Scripting → Advanced settings → Environment variables**. Dos variables (los `__` equivalen a
+`:` de la configuración de .NET):
+
+| Variable | Valor |
+|---|---|
+| `Jwt__Clave` | Clave al azar de 48 bytes en base64. Se genera sin mostrarla: `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b) \| Set-Clipboard` |
+| `ConnectionStrings__Default` | `Server=db84689.databaseasp.net,1433;Database=db84689;User Id=db84689;Password=<clave>;Encrypt=True;TrustServerCertificate=True;` — la clave sin comillas; `=`, `#` y `@` están bien, `;` no (comprobado). |
+
+No usar un `appsettings.Production.json` subido a mano: el perfil borra del servidor lo que no está en el paquete.
+
+Comprobar después de publicar, sin escribir datos: `/api/salud` muestra la versión nueva y
+`POST /api/auth/login` con un email inexistente responde 401 (si la base no conecta, sería 500).
 
 ## Alternativa: FTP
 
