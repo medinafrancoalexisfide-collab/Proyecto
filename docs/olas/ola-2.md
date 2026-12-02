@@ -1,5 +1,5 @@
 # Registrarme, iniciar sesión y ver mi nombre
-Hito: implementado (criterios 1–11 con evidencia local; falta CI y el 12, publicar con HTTPS)
+Hito: implementado (criterios 1–11 verificados en local y CI; falta el 12, publicar con HTTPS)
 
 ## Objetivo y alcance
 Un visitante crea su cuenta de cliente, inicia sesión y ve «Hola, <nombre>». Es la base de todo lo que sigue: desde
@@ -98,7 +98,8 @@ Pruebas xUnit escritas primero, contra SQL Server real, salvo donde dice navegad
   `angular.json` (no se aflojó la CSP). Segunda corrida limpia.
 - **Script de producción** `db/migraciones.sql` (idempotente): corrido 2 veces sobre una base descartable → sin
   errores, 2 roles, 1 migración, 8 tablas. Necesita `QUOTED_IDENTIFIER ON` (SSMS lo trae así; `sqlcmd` necesita `-I`).
-- Pendiente: CI con SQL Server (próximo push) y criterio 12 (publicar, requiere HTTPS).
+- **CI** con contenedor SQL Server 2025: run 46974874018 en verde, 39/39 (commit `53e7892`).
+- Pendiente: criterio 12 (publicar, requiere HTTPS).
 
 ## Decisiones (agregadas al implementar)
 - Bloqueo de cuenta responde `423 Locked` con «Cuenta bloqueada temporalmente…».
@@ -108,6 +109,6 @@ Pruebas xUnit escritas primero, contra SQL Server real, salvo donde dice navegad
 - Versión 0.2.0.
 
 ## Próximo paso
-Push y CI en verde. Después, para publicar (cuando haya HTTPS): Franco crea la base en MonsterASP, corre
+Para publicar (cuando haya HTTPS): Franco crea la base en MonsterASP, corre
 `db/migraciones.sql` en SSMS y carga la cadena de conexión y la clave JWT en el servidor (falta ver cómo lo permite el
 panel; ver `docs/deploy.md`).

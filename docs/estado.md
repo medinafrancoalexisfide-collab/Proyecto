@@ -71,7 +71,8 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Ola 2 en curso: ver `docs/olas/ola-2.md`. Pendiente: HTTPS (ticket respondido el 2026-12-02, esperando a soporte;
-bloquea publicar la ola 2, no desarrollarla).
+Ola 2 en curso: ver `docs/olas/ola-2.md`. Implementada y verificada en local y CI; falta publicarla.
+
+HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 
 Sitio: `turnosaires.runasp.net` (MonsterASP `site113731`). Repo: `medinafrancoalexisfide-collab/Proyecto` (privado).
