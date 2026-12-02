@@ -1,0 +1,32 @@
+# CI: en cada push o pull request a main compila Angular y .NET y corre las pruebas.
+# Si algo falla, el commit queda en rojo en GitHub.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  compilar-y-probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Proyecto.Web/package-lock.json
+
+      - name: Pruebas (xUnit)
+        run: dotnet test
+
+      # publish compila Angular (npm ci + ng build) y arma el paquete igual que para MonsterASP.
+      - name: Paquete de publicación
+        run: dotnet publish src/Proyecto.Api -c Release -o publicacion

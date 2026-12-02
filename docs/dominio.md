@@ -1,0 +1,76 @@
+# Mapa del dominio
+
+Actualizado: 2026-12-02 · commit: (sin repo todavía) · Las rutas marcadas *(a crear)* todavía no existen.
+
+## Entidades
+
+| Entidad | Qué es | Dónde vive |
+|---|---|---|
+| Usuario | Cuenta de Identity. Rol `Cliente` o `Administrador`. | `Models/Usuario.cs` *(a crear)* |
+| Turno | Pedido de visita e instalación para una fecha. | `Models/Turno.cs` *(a crear)* |
+| EstadoTurno | Enumeración de estados del turno. | `Models/EstadoTurno.cs` *(a crear)* |
+
+### Usuario
+
+| Dato | Obligatorio | Regla |
+|---|---|---|
+| Email | Sí | Es el usuario de login. Único. No se confirma (el hosting no manda mails). |
+| Contraseña | Sí | Mínimo 8 caracteres. Identity la guarda hasheada. |
+| Nombre y apellido | Sí (cliente) | |
+| CUIT/CUIL | Sí (cliente) | 11 dígitos, dígito verificador válido, **único**. Se guarda sin guiones. |
+| Teléfono | Sí (cliente) | |
+| Rol | Sí | `Cliente` al registrarse. `Administrador` solo por la semilla inicial. |
+
+### Turno
+
+| Dato | Obligatorio | Regla |
+|---|---|---|
+| Código de seguimiento | Sí | 8 caracteres al azar de `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (sin 0/O/1/I), se muestra `XXXX-XXXX`. Único. |
+| Cliente | Sí | El usuario que lo pidió. |
+| Fecha | Sí | Ver reglas de fecha. |
+| Dirección | Sí | |
+| Localidad | Sí | |
+| Observaciones | No | Máximo 500 caracteres. |
+| Estado | Sí | Empieza en `En espera`. |
+| Creado / actualizado | Sí | Fecha y hora de alta y del último cambio de estado. |
+
+## Estados del turno
+
+```
+En espera → En presupuesto → Confirmado → Instalado
+     └───────────┴──────────────┴──→ Cancelado
+```
+
+- **Solo avanza.** El admin puede saltar pasos hacia adelante (ej. `En espera → Confirmado`), nunca volver atrás.
+- **Activos:** `En espera`, `En presupuesto` y `Confirmado`. **Finales:** `Instalado` y `Cancelado`; no cambian más.
+- **Cancelado libera la fecha.** Instalado la mantiene ocupada (ya se usó ese día).
+- Quién mueve el estado: el **admin**, cualquier transición válida. El **cliente**, solo a `Cancelado` y solo su turno
+  activo.
+
+## Reglas que no se rompen
+
+1. **Un turno por fecha.** No puede haber dos turnos no cancelados en la misma fecha. Se controla en el servicio y en la
+   base con un índice único filtrado (`Fecha` donde `Estado <> Cancelado`). La base es la puerta final ante dos pedidos
+   simultáneos.
+2. **Un turno activo por cliente.** No puede pedir otro mientras tenga uno `En espera`, `En presupuesto` o
+   `Confirmado`. También con índice único filtrado.
+3. **Fechas pedibles:** lunes a viernes, desde mañana hasta 60 días, en hora de Argentina. Una fecha tomada **no se
+   puede elegir** (el calendario la muestra deshabilitada y la API la rechaza igual).
+4. **Transiciones válidas solamente** (ver Estados). `TurnoService.CambiarEstado` *(a crear)* es la única puerta para
+   cambiar el estado.
+5. **La consulta pública no muestra datos personales:** solo fecha y estado.
+6. **Un cliente solo ve y cancela sus propios turnos.** El admin ve todos.
+
+## Flujos
+
+| Flujo | Quién | Resumen | Ola |
+|---|---|---|---|
+| Registrarse | Visitante | Email, contraseña, nombre, CUIT, teléfono → cuenta `Cliente`. | 2 |
+| Iniciar sesión | Cliente / admin | Email y contraseña → JWT de 60 min. | 2 |
+| Solicitar turno | Cliente | Elige fecha libre, completa dirección → turno `En espera` con código. | 3 |
+| Ver mis turnos | Cliente | Lista con código, fecha y estado. | 4 |
+| Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. | 4 |
+| Ver todos los turnos | Admin | Lista con datos del cliente, filtrable por estado. | 5 |
+| Cambiar estado | Admin | Transición válida. | 5 |
+| Consultar estado | Cualquiera | Por código → fecha y estado. Por CUIT → fecha y estado del turno activo, o «sin turno activo». | 6 |
+| Crear primer admin | Sistema | Al arrancar, si no hay admin, se crea con email y contraseña de configuración. | 5 |

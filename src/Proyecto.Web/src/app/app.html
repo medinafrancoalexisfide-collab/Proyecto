@@ -1,0 +1,13 @@
+<main>
+  <h1>Turnos de instalación</h1>
+
+  @if (salud(); as s) {
+    <p class="ok">Hola desde la API · versión {{ s.version }}</p>
+  } @else if (error()) {
+    <p class="error">No se pudo conectar con la API.</p>
+  } @else {
+    <p>Conectando con la API…</p>
+  }
+</main>
+
+<router-outlet />

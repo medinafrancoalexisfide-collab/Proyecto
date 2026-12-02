@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <!-- MonsterASP gratis tiene 256 MB de RAM: el GC de estación de trabajo usa mucha menos memoria que el de servidor. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+  </ItemGroup>
+
+  <!--
+    Al publicar (dotnet publish), compila Angular y suma el resultado de wwwroot al paquete.
+    Así "publicar" es un solo comando y nunca se sube una API con un Angular viejo.
+  -->
+  <PropertyGroup>
+    <WebDir>$(MSBuildProjectDirectory)\..\Proyecto.Web\</WebDir>
+  </PropertyGroup>
+
+  <Target Name="CompilarAngular" AfterTargets="ComputeFilesToPublish">
+    <Exec WorkingDirectory="$(WebDir)" Command="npm ci" />
+    <Exec WorkingDirectory="$(WebDir)" Command="npm run build" />
+    <ItemGroup>
+      <ArchivosAngular Include="wwwroot\**" />
+      <ResolvedFileToPublish Include="@(ArchivosAngular->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>%(ArchivosAngular.Identity)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+</Project>

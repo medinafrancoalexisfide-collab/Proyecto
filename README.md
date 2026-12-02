@@ -1,0 +1,79 @@
+# Proyecto · Turnos de instalación de aires acondicionados
+
+Sistema web de prueba (para aprender) donde los clientes de una empresa de instalación de aires acondicionados piden
+turnos de visita e instalación a domicilio, y un administrador los gestiona.
+
+## Qué hace
+
+- **Clientes:** crean su cuenta, inician sesión, piden un turno eligiendo una fecha libre (lunes a viernes, un cliente
+  por día), ven sus turnos y pueden cancelar el activo.
+- **Administrador:** ve todos los turnos y les cambia el estado (En espera → En presupuesto → Confirmado → Instalado,
+  o Cancelado).
+- **Consulta pública:** cualquiera puede ver la fecha y el estado de un turno con su código de seguimiento o con el
+  CUIT, sin datos personales.
+
+No hace: pagos, emails, notificaciones ni catálogo de productos.
+
+## Tecnologías
+
+| Parte | Tecnología |
+|---|---|
+| Frontend | Angular (servido desde el `wwwroot` de la API) |
+| Backend | ASP.NET Core Web API, .NET 10, C# |
+| Login | ASP.NET Core Identity + JWT |
+| Base de datos | SQL Server + Entity Framework Core |
+| Pruebas | xUnit |
+| CI | GitHub Actions |
+| Hosting | MonsterASP.NET (plan gratis) |
+
+## Cómo correrlo en local
+
+Requisitos: .NET 10 SDK y Node.js 24 LTS. (SQL Server y SSMS se usan desde la ola 2.)
+
+**Pruebas:**
+
+```bash
+dotnet test
+```
+
+**Desarrollo** (dos terminales; Angular se recarga solo al guardar):
+
+```bash
+# Terminal 1: la API en http://localhost:5035
+dotnet run --project src/Proyecto.Api
+
+# Terminal 2: Angular en http://localhost:4200 (reenvía /api a la API)
+cd src/Proyecto.Web
+npm install
+npm start
+```
+
+Abrí http://localhost:4200.
+
+**Publicación** (compila Angular y arma el paquete en `publicacion/`):
+
+```bash
+dotnet publish src/Proyecto.Api -c Release -o publicacion
+```
+
+Cómo subirlo a MonsterASP: [docs/deploy.md](docs/deploy.md).
+
+## Estructura
+
+```
+src/Proyecto.Api/      API ASP.NET Core; sirve también el Angular compilado (wwwroot)
+src/Proyecto.Web/      Angular
+tests/Proyecto.Tests/  Pruebas xUnit
+docs/                  Dominio, estado del plan y fichas de cada ola
+```
+
+## Documentación
+
+- [CLAUDE.md](CLAUDE.md): reglas del proyecto y decisiones tomadas.
+- [docs/dominio.md](docs/dominio.md): entidades, estados y reglas de negocio.
+- [docs/estado.md](docs/estado.md): plan de olas y en qué punto estamos.
+
+## Método de trabajo
+
+Feature-Driven Development liviano para trabajo con IA ([skill fdd](https://github.com/arielelevy/fdd)): olas cortas
+y verticales, pruebas primero y evidencia para todo lo que se da por hecho. Cada ola la aprueba el líder técnico.
