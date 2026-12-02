@@ -79,3 +79,13 @@ button.secundario {
 .alerta p {
   margin: 0.25rem 0;
 }
+
+a.boton {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.6rem 1rem;
+  color: #fff;
+  background: var(--primario);
+  border-radius: 6px;
+  text-decoration: none;
+}

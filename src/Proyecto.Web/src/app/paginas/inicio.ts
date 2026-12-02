@@ -1,14 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService, UsuarioActual } from '../auth/auth.service';
 import { mensajesDeError } from '../errores';
 
 /** Pantalla de inicio del cliente. Pide sus datos a la API (con el token) para confirmar que la sesión es válida. */
 @Component({
   selector: 'app-inicio',
+  imports: [RouterLink],
   template: `
     @if (usuario(); as u) {
       <h1>Hola, {{ u.nombre }}</h1>
-      <p>Pronto vas a poder pedir tu turno de instalación desde acá.</p>
+      <p>Pedí tu turno de visita e instalación. Atendemos de lunes a viernes, un cliente por día.</p>
+      <a class="boton" routerLink="/pedir-turno">Pedir turno de instalación</a>
     } @else if (error()) {
       <p class="alerta" role="alert">{{ error() }}</p>
     } @else {

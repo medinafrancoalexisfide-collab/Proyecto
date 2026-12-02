@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Proyecto.Api.Controllers;
 using Proyecto.Api.Data;
 using Proyecto.Api.Models;
+using Proyecto.Api.Repositories;
 using Proyecto.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -71,11 +73,16 @@ builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ManejadorErrores>();
 
-// ---------- Capas: servicios ----------
+// ---------- Capas: repositorios y servicios ----------
+builder.Services.AddSingleton(TimeProvider.System); // el reloj real; las pruebas unitarias usan uno falso
+builder.Services.AddScoped<TurnoRepository>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<TurnoService>();
 
-builder.Services.AddControllers();
+// Los enums (ej. EstadoTurno) viajan en el JSON como texto: "EnEspera", no 0.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

@@ -1,6 +1,6 @@
 # Mapa del dominio
 
-Actualizado: 2026-12-02 · commit: ola 2 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
+Actualizado: 2026-12-02 · commit: ola 3 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
 existen.
 
 ## Entidades
@@ -8,8 +8,8 @@ existen.
 | Entidad | Qué es | Dónde vive |
 |---|---|---|
 | Usuario | Cuenta de Identity. Rol `Cliente` o `Administrador`. | `Models/Usuario.cs`; reglas en `Services/AuthService.cs` y `Services/CuitValidador.cs` |
-| Turno | Pedido de visita e instalación para una fecha. | `Models/Turno.cs` *(a crear)* |
-| EstadoTurno | Enumeración de estados del turno. | `Models/EstadoTurno.cs` *(a crear)* |
+| Turno | Pedido de visita e instalación para una fecha. | `Models/Turno.cs`; reglas en `Services/TurnoService.cs` y `Services/CalendarioTurnos.cs`; datos en `Repositories/TurnoRepository.cs` |
+| EstadoTurno | Enumeración de estados del turno (en la base, como texto). | `Models/EstadoTurno.cs` |
 
 ### Usuario
 
@@ -51,10 +51,10 @@ En espera → En presupuesto → Confirmado → Instalado
 ## Reglas que no se rompen
 
 1. **Un turno por fecha.** No puede haber dos turnos no cancelados en la misma fecha. Se controla en el servicio y en la
-   base con un índice único filtrado (`Fecha` donde `Estado <> Cancelado`). La base es la puerta final ante dos pedidos
+   base con un índice único filtrado (`IX_Turnos_Fecha_NoCancelado`: `Fecha` donde `Estado <> Cancelado`). La base es la puerta final ante dos pedidos
    simultáneos.
 2. **Un turno activo por cliente.** No puede pedir otro mientras tenga uno `En espera`, `En presupuesto` o
-   `Confirmado`. También con índice único filtrado.
+   `Confirmado`. También con índice único filtrado (`IX_Turnos_Cliente_Activo`).
 3. **Fechas pedibles:** lunes a viernes, desde mañana hasta 60 días, en hora de Argentina. Una fecha tomada **no se
    puede elegir** (el calendario la muestra deshabilitada y la API la rechaza igual).
 4. **Transiciones válidas solamente** (ver Estados). `TurnoService.CambiarEstado` *(a crear)* es la única puerta para
@@ -68,7 +68,7 @@ En espera → En presupuesto → Confirmado → Instalado
 |---|---|---|---|
 | Registrarse | Visitante | Email, contraseña, nombre, CUIT, teléfono → cuenta `Cliente` con sesión iniciada. `POST /api/auth/registro` | 2 ✔ |
 | Iniciar sesión | Cliente / admin | Email y contraseña → JWT de 60 min; 5 fallos bloquean 15 min. `POST /api/auth/login` | 2 ✔ |
-| Solicitar turno | Cliente | Elige fecha libre, completa dirección → turno `En espera` con código. | 3 |
+| Solicitar turno | Cliente | Elige fecha libre en el calendario, completa dirección → turno `En espera` con código. `GET /api/turnos/disponibilidad`, `POST /api/turnos` | 3 ✔ |
 | Ver mis turnos | Cliente | Lista con código, fecha y estado. | 4 |
 | Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. | 4 |
 | Ver todos los turnos | Admin | Lista con datos del cliente, filtrable por estado. | 5 |

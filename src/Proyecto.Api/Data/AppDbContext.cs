@@ -11,9 +11,38 @@ namespace Proyecto.Api.Data;
 /// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<Usuario>(options)
 {
+    // Nombres de los índices únicos de Turnos: el repositorio los usa para saber qué regla chocó.
+    public const string IndiceFechaOcupada = "IX_Turnos_Fecha_NoCancelado";
+    public const string IndiceClienteConActivo = "IX_Turnos_Cliente_Activo";
+    public const string IndiceCodigo = "IX_Turnos_Codigo";
+
+    public DbSet<Turno> Turnos => Set<Turno>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<Turno>(t =>
+        {
+            t.Property(x => x.Codigo).HasMaxLength(8).IsFixedLength();
+            t.Property(x => x.Direccion).HasMaxLength(200);
+            t.Property(x => x.Localidad).HasMaxLength(100);
+            t.Property(x => x.Observaciones).HasMaxLength(500);
+            // Como texto, para que en SSMS se lea "EnEspera" y no un número.
+            t.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+
+            t.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+
+            t.HasIndex(x => x.Codigo).IsUnique().HasDatabaseName(IndiceCodigo);
+
+            // Regla 1: un turno por fecha. Los cancelados no cuentan (liberan el día).
+            t.HasIndex(x => x.Fecha).IsUnique().HasDatabaseName(IndiceFechaOcupada)
+                .HasFilter("[Estado] <> 'Cancelado'");
+
+            // Regla 2: un turno activo por cliente.
+            t.HasIndex(x => x.ClienteId).IsUnique().HasDatabaseName(IndiceClienteConActivo)
+                .HasFilter("[Estado] IN ('EnEspera', 'EnPresupuesto', 'Confirmado')");
+        });
 
         builder.Entity<Usuario>(u =>
         {

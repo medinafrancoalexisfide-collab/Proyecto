@@ -216,3 +216,61 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202232040_Turnos'
+)
+BEGIN
+    CREATE TABLE [Turnos] (
+        [Id] int NOT NULL IDENTITY,
+        [Codigo] nchar(8) NOT NULL,
+        [ClienteId] nvarchar(450) NOT NULL,
+        [Fecha] date NOT NULL,
+        [Direccion] nvarchar(200) NOT NULL,
+        [Localidad] nvarchar(100) NOT NULL,
+        [Observaciones] nvarchar(500) NULL,
+        [Estado] nvarchar(20) NOT NULL,
+        [CreadoEn] datetimeoffset NOT NULL,
+        [ActualizadoEn] datetimeoffset NOT NULL,
+        CONSTRAINT [PK_Turnos] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Turnos_AspNetUsers_ClienteId] FOREIGN KEY ([ClienteId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202232040_Turnos'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_Turnos_Cliente_Activo] ON [Turnos] ([ClienteId]) WHERE [Estado] IN (''EnEspera'', ''EnPresupuesto'', ''Confirmado'')');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202232040_Turnos'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Turnos_Codigo] ON [Turnos] ([Codigo]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202232040_Turnos'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_Turnos_Fecha_NoCancelado] ON [Turnos] ([Fecha]) WHERE [Estado] <> ''Cancelado''');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202232040_Turnos'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202232040_Turnos', N'10.0.15');
+END;
+
+COMMIT;
+GO
+
