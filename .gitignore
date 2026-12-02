@@ -490,3 +490,6 @@ node_modules/
 
 # Salida de dotnet publish
 publicacion/
+
+# El perfil de MonsterASP sí se versiona: no tiene contraseña (usa la variable MONSTER_PASS)
+!src/Proyecto.Api/Properties/PublishProfiles/MonsterASP.pubxml

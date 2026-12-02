@@ -16,7 +16,45 @@ Publicar es **irreversible del lado del público**: lo hace Franco, o el agente 
 
 4. Anotar en `docs/estado.md` la URL del sitio (no las credenciales).
 
-## Cada vez: publicar
+## Cada vez: publicar con Web Deploy desde la terminal (forma principal)
+
+Sitio: `turnosaires.runasp.net` · `site113731` · servidor `site113731.siteasp.net:8172`. Perfil:
+`src/Proyecto.Api/Properties/PublishProfiles/MonsterASP.pubxml` (sin contraseña).
+
+Requisito una sola vez: en el panel → Deploy → *Visual Studio access* → WebDeploy **Enabled**.
+
+En la terminal de VS Code (PowerShell), parado en la carpeta del proyecto:
+
+```powershell
+# 1. Se abre una ventana de Windows: pegar la clave (Ctrl+V funciona) y Aceptar.
+$cred = Get-Credential -UserName site113731 -Message "Clave WebDeploy de MonsterASP"
+
+# 2. Pasarla a la variable que lee el perfil.
+$env:MONSTER_PASS = $cred.GetNetworkCredential().Password
+
+# 3. Control: el largo tiene que coincidir con la clave del panel (0 = no se cargó).
+"Largo: " + $env:MONSTER_PASS.Length
+
+# 4. Control: tiene que dar False (esos caracteres se rompen al pasarlos a msdeploy).
+"Tiene caracteres conflictivos: " + ($env:MONSTER_PASS -match "[,;%`$@'`"]")
+
+# 5. Publicar: compila Angular, arma el paquete y lo sube.
+dotnet publish src/Proyecto.Api -c Release -p:PublishProfile=MonsterASP
+
+# 6. Borrar la clave de la terminal.
+Remove-Item Env:MONSTER_PASS
+```
+
+Comprobar: abrir el sitio → «Hola desde la API · versión X».
+
+### Problemas conocidos
+
+| Síntoma | Causa | Qué hacer |
+|---|---|---|
+| `ERROR_USER_UNAUTHORIZED` (401) | La clave llegó vacía o mal. Pegar con Ctrl+V en `Read-Host -AsSecureString` dentro de la terminal de VS Code deja la variable vacía. | Usar `Get-Credential` (paso 1) y revisar los pasos 3 y 4. No reintentar muchas veces seguidas. |
+| `ERROR_CERTIFICATE_VALIDATION_FAILED` | Pasó una vez, justo después de activar WebDeploy; al rato el certificado (`*.siteasp.net`, Let's Encrypt) validaba bien. Causa exacta no confirmada. | Esperar unos minutos y reintentar. **No** activar `AllowUntrustedCertificate`: mandaría la clave sin comprobar a quién. |
+
+## Alternativa: FTP
 
 1. Generar el paquete:
 
@@ -24,20 +62,12 @@ Publicar es **irreversible del lado del público**: lo hace Franco, o el agente 
    dotnet publish src/Proyecto.Api -c Release -o publicacion
    ```
 
-2. Subirlo. Hay dos formas gratis:
-
-   **A) FTP (con FileZilla).** Los datos de FTP están en el panel del sitio.
+2. Subirlo por FTP (con FileZilla) a la carpeta `\wwwroot` del sitio. Servidor `site113731.siteasp.net`, usuario
+   `site113731`, contraseña del panel.
    - Primero subir un archivo `app_offline.htm` a la raíz del sitio: apaga la app mientras se copian los archivos
      (si no, Windows tiene la `.dll` en uso y no deja reemplazarla).
    - Subir **todo el contenido** de `publicacion/` a la raíz del sitio.
    - Borrar `app_offline.htm`. La app vuelve a arrancar sola.
-
-   **B) Web Deploy (desde Visual Studio).** En el panel se descarga el perfil de publicación (`.publishsettings`); en
-   Visual Studio: clic derecho en `Proyecto.Api` → Publicar → Importar perfil. Web Deploy maneja solo el apagado y
-   encendido.
-
-3. Comprobar: abrir `https://<nombre>.runasp.net` → tiene que decir «Hola desde la API · versión X», con la versión
-   recién publicada.
 
 ## Credenciales
 

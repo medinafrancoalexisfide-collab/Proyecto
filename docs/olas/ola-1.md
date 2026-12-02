@@ -1,5 +1,5 @@
 # Mostrar un saludo de la API en el sitio publicado
-Hito: diseñado
+Hito: verificado (criterios 1–5 con evidencia; espera aceptación de Franco)
 
 ## Objetivo y alcance
 Probar el camino completo desde el día 1: Angular → API → publicación en MonsterASP, con repo y CI. Si el deploy tiene
@@ -27,7 +27,29 @@ Arquitectura base: estructura de carpetas, `wwwroot`, configuración de GC, CI. 
 - `wwwroot` no se versiona: es resultado de compilar Angular.
 
 ## Evidencia
-(pendiente)
+- Pruebas primero: antes del código, 2 de 3 fallaron (`/api/salud` y ruta de Angular → 404). La de `/api/no-existe`
+  ya pasaba (todo daba 404); queda como guardia de la ruta de respaldo.
+- Después del código: `dotnet test` → 3/3 (local, 2026-12-02).
+- Camino real local: app publicada con `dotnet publish` y corrida como en producción → `/api/salud` 200
+  `{"estado":"ok","version":"0.1.0"}`, `/` sirve Angular, `/cualquier-cosa` 200, `/api/no-existe` 404. Captura en
+  Edge: `docs/olas/evidencia/ola-1-local.png` (criterio 2 en local).
+- Modo desarrollo: `ng serve` reenvía `/api/salud` a la API (respuesta comprobada en `localhost:4200`).
+- CI: repo privado `medinafrancoalexisfide-collab/Proyecto`, run 46959262085 en verde, 3/3 pruebas, paquete armado
+  (criterio 4).
+- Commit: `2c58a58`.
+- Publicación (criterio 5, 2026-12-02): Franco publicó por Web Deploy desde la terminal con el perfil
+  `MonsterASP.pubxml` («Compilación realizado correctamente en 66,6s»). Comprobado desde afuera en
+  `http://turnosaires.runasp.net`: `/api/salud` 200 `{"estado":"ok","version":"0.1.0"}`, `/` sirve Angular,
+  `/cualquier-cosa` 200, `/api/no-existe` 404. Captura: `docs/olas/evidencia/ola-1-publicado.png`.
+- HTTPS: todavía no responde (`https://turnosaires.runasp.net` sin conexión). Edge, con su HTTPS automático, bloquea
+  la versión `http` (`ERR_BLOCKED_BY_CLIENT`); la captura se sacó desactivando esa función. Depende del ticket de
+  soporte; es requisito antes de publicar la ola 2 (login).
+
+## Decisiones (agregadas al implementar)
+- El repo usa el email `noreply` de GitHub como autor de commits (Franco tiene activada la privacidad de email y
+  GitHub rechazaba el push).
+- npm avisa que bloqueó scripts de instalación de `lmdb` y `msgpackr-extract` (dependencias opcionales del caché de
+  compilación de Angular). La compilación funciona sin ellos; no se habilitan.
 
 ## Próximo paso
-Crear la solución y escribir la prueba de `/api/salud`.
+Franco revisa y acepta (o no) la ola 1. Pendiente fuera de la ola: ticket de HTTPS a MonsterASP.
