@@ -67,8 +67,8 @@ npm start
 
 Abrí http://localhost:4200.
 
-**Publicación:** se publica a mano con Web Deploy desde la terminal (la clave se pide en una ventana y no queda en el
-repo): paso a paso en [docs/deploy.md](docs/deploy.md). Las migraciones de la base se aplican aparte, con el script
+**Publicación:** con el botón de GitHub Actions (*Actions* → **Publicar** → *Run workflow*): corre las pruebas y, si
+pasan, publica por Web Deploy. Plan B: los comandos de la terminal. Paso a paso en [docs/deploy.md](docs/deploy.md). Las migraciones de la base se aplican aparte, con el script
 `db/migraciones.sql` en SSMS (también en `docs/deploy.md`).
 
 Para solo armar el paquete en una carpeta, sin subirlo:

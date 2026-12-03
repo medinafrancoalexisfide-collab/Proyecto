@@ -77,7 +77,16 @@ real del workflow y el sitio publicado.
 - Aprobó hacer la ola «total este proyecto es de prueba»: el valor principal es aprender CI/CD.
 
 ## Evidencia
-(vacía: se completa al implementar)
+- **Criterio 1, diagnóstico sin clave** (run `47108590184`, `windows-latest` = Windows Server 2025):
+  - Web Deploy instalado: `C:Program FilesIISMicrosoft Web Deploy V3msdeploy.exe` (versión 9.0.9419.0).
+  - `site113731.siteasp.net:8172` (178.63.129.220): TCP abierto desde GitHub.
+  - `https://site113731.siteasp.net:8172/msdeploy.axd` sin clave → `401`: el servicio responde y el certificado
+    valida (si no, habría fallado antes).
+  - Los dos inciertos quedaron resueltos. El workflow de diagnóstico se borró después.
+- **Implementado:** `.github/workflows/publicar.yml` (botón, solo `main`, pregunta por migraciones, permisos
+  `contents: read`, `concurrency`, reutiliza `ci.yml` con `workflow_call`, publica en Windows, controla la clave sin
+  mostrarla y comprueba la versión al final). `ci.yml` ahora también tiene `permissions: contents: read`.
+  Versión 0.9.0. `docs/deploy.md`: el botón como forma principal y la terminal como plan B.
 
 ## Próximo paso
 Diagnóstico sin clave (criterio 1). En paralelo, Franco confirma el 2FA de GitHub.

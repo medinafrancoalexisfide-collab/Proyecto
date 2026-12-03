@@ -1,0 +1,103 @@
+# Ola 7: publicar en MonsterASP con un botón (Actions → Publicar → Run workflow).
+# Solo a mano y solo desde main. Primero corre las mismas pruebas del CI; si fallan, no publica.
+# Publica con el mismo perfil que la terminal (Web Deploy). La clave sale del secreto MONSTER_PASS.
+# La base NO se toca: las migraciones siguen a mano en SSMS (docs/deploy.md).
+name: Publicar
+
+on:
+  workflow_dispatch:
+    inputs:
+      migraciones:
+        description: "¿Hay migraciones nuevas de la base? (se aplican a mano en SSMS ANTES de publicar)"
+        type: choice
+        required: true
+        default: "— elegí una opción —"
+        options:
+          - "— elegí una opción —"
+          - "No hay migraciones nuevas"
+          - "Sí, ya las apliqué en SSMS"
+          - "Todavía no"
+
+# Permisos mínimos: el workflow solo puede leer el repo, nunca modificarlo.
+permissions:
+  contents: read
+
+# Dos publicaciones a la vez no se pisan: la segunda espera a que termine la primera.
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  control:
+    name: Controles antes de empezar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Solo desde main y con la base lista
+        env:
+          RAMA: ${{ github.ref }}
+          MIGRACIONES: ${{ inputs.migraciones }}
+        run: |
+          if [ "$RAMA" != "refs/heads/main" ]; then
+            echo "::error::Solo se publica desde main (elegiste $RAMA)."; exit 1
+          fi
+          case "$MIGRACIONES" in
+            "No hay migraciones nuevas"|"Sí, ya las apliqué en SSMS") echo "Base: $MIGRACIONES" ;;
+            "Todavía no") echo "::error::Primero aplicá las migraciones en SSMS (docs/deploy.md) y después publicá."; exit 1 ;;
+            *) echo "::error::Elegí si hay migraciones nuevas."; exit 1 ;;
+          esac
+
+  pruebas:
+    name: Pruebas
+    needs: control
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Publicar en MonsterASP
+    needs: pruebas
+    runs-on: windows-latest   # Web Deploy es de Windows (el diagnóstico confirmó que viene instalado)
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Proyecto.Web/package-lock.json
+
+      - name: Controlar la clave (sin mostrarla)
+        shell: pwsh
+        env:
+          MONSTER_PASS: ${{ secrets.MONSTER_PASS }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:MONSTER_PASS)) {
+            Write-Output "::error::Falta el secreto MONSTER_PASS (Settings → Secrets and variables → Actions)."; exit 1
+          }
+          if ($env:MONSTER_PASS -match "[,;%`$@'`"]") {
+            Write-Output "::error::La clave tiene caracteres que se rompen al pasarlos a Web Deploy. Generá otra en el panel."; exit 1
+          }
+          "Clave cargada."
+
+      - name: Publicar (compila Angular, arma el paquete y lo sube por Web Deploy)
+        shell: pwsh
+        env:
+          MONSTER_PASS: ${{ secrets.MONSTER_PASS }}
+        run: dotnet publish src/Proyecto.Api -c Release -p:PublishProfile=MonsterASP
+
+      - name: Comprobar que el sitio responde la versión nueva
+        shell: pwsh
+        run: |
+          $esperada = ([xml](Get-Content src/Proyecto.Api/Proyecto.Api.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          "Versión esperada: $esperada"
+          for ($i = 1; $i -le 10; $i++) {
+            try {
+              $salud = Invoke-RestMethod https://turnosaires.runasp.net/api/salud -TimeoutSec 30
+              "Intento ${i}: el sitio responde $($salud.version)"
+              if ($salud.version -eq $esperada) { "Publicado: $esperada"; exit 0 }
+            } catch { "Intento ${i}: todavía no responde ($($_.Exception.Message))" }
+            Start-Sleep -Seconds 10
+          }
+          Write-Output "::error::El sitio no responde la versión $esperada."; exit 1

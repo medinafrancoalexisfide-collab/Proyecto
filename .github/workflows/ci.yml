@@ -1,5 +1,6 @@
 # CI: en cada push o pull request a main compila Angular y .NET y corre las pruebas.
 # Si algo falla, el commit queda en rojo en GitHub.
+# También lo usa «Publicar» (workflow_call) para correr las mismas pruebas antes de publicar.
 name: CI
 
 on:
@@ -7,6 +8,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   compilar-y-probar:

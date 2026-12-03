@@ -16,7 +16,26 @@ Publicar es **irreversible del lado del público**: lo hace Franco, o el agente 
 
 4. Anotar en `docs/estado.md` la URL del sitio (no las credenciales).
 
-## Cada vez: publicar con Web Deploy desde la terminal (forma principal)
+## Cada vez: publicar con el botón de GitHub Actions (forma principal, desde la ola 7)
+
+Workflow `.github/workflows/publicar.yml`. Corre las mismas pruebas del CI y, solo si pasan, publica con el mismo
+perfil de Web Deploy que la terminal y comprueba que `/api/salud` responda la versión del `.csproj`.
+
+**Una sola vez:**
+1. Cuenta de GitHub con verificación en dos pasos (2FA) activada: Settings → *Password and authentication*.
+2. En el repo: Settings → *Secrets and variables* → *Actions* → *New repository secret*. Nombre `MONSTER_PASS`,
+   valor: la clave de WebDeploy del panel de MonsterASP. GitHub la guarda cifrada y no la deja leer de vuelta.
+
+**Cada vez:**
+1. Si hay migraciones nuevas: aplicarlas antes en SSMS (sección «Base de datos en producción», más abajo).
+2. En GitHub: *Actions* → **Publicar** → *Run workflow* (rama `main`) → elegir la respuesta sobre migraciones →
+   *Run workflow*.
+3. Esperar el verde (unos minutos). Si queda en rojo, el paso que falló dice por qué; si fallaron las pruebas, no se
+   publicó nada.
+
+Si se cambia la clave en el panel, hay que actualizar también el secreto `MONSTER_PASS`.
+
+## Plan B: publicar con Web Deploy desde la terminal
 
 Sitio: `turnosaires.runasp.net` · `site113731` · servidor `site113731.siteasp.net:8172`. Perfil:
 `src/Proyecto.Api/Properties/PublishProfiles/MonsterASP.pubxml` (sin contraseña).
