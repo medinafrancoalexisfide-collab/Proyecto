@@ -13,7 +13,7 @@ namespace Proyecto.Api.Controllers;
 [ApiController]
 [Route("api/consulta")]
 [AllowAnonymous]
-[EnableRateLimiting(LimiteConsulta.Politica)]
+[EnableRateLimiting(LimitesPorIp.Consulta)]
 public class ConsultaController(TurnoService turnos) : ControllerBase
 {
     /// <summary>POST (y no GET) para que el CUIT no quede en la URL, el historial ni los logs del servidor.</summary>

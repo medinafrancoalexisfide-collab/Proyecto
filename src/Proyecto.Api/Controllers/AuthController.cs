@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Proyecto.Api.Models;
 using Proyecto.Api.Services;
 
@@ -13,10 +14,13 @@ namespace Proyecto.Api.Controllers;
 [Route("api/auth")]
 public class AuthController(AuthService auth) : ControllerBase
 {
+    // Registro y login con límite por IP (comparten contador): frena a quien prueba CUITs, emails o contraseñas en masa.
+    [EnableRateLimiting(LimitesPorIp.Cuenta)]
     [HttpPost("registro")]
     public async Task<ActionResult<SesionRespuesta>> Registrar(RegistroRequest pedido) =>
         Created("/api/auth/yo", await auth.Registrar(pedido));
 
+    [EnableRateLimiting(LimitesPorIp.Cuenta)]
     [HttpPost("login")]
     public async Task<ActionResult<SesionRespuesta>> Ingresar(LoginRequest pedido) =>
         Ok(await auth.Ingresar(pedido));

@@ -55,6 +55,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // En las pruebas todos los pedidos llegan sin IP: con el límite real (10/min) se frenarían entre sí. La prueba
         // del límite levanta su propia app con un límite bajo (ConsultaTests).
         builder.UseSetting("Consulta:PorMinuto", "100000");
+        builder.UseSetting("Cuenta:PorMinuto", "100000"); // registro y login: idem (la prueba del límite usa su propia app)
     }
 
     public async Task InitializeAsync()

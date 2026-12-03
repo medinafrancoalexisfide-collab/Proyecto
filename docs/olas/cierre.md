@@ -1,5 +1,5 @@
 # Cierre: suite completa, revisión de seguridad y prueba final en producción
-Hito: diseñado · revisión de seguridad hecha (solo lectura) · espera que Franco apruebe las correcciones.
+Hito: implementado (H1–H3 con pruebas en verde; falta CI, publicar y la prueba final).
 
 ## Objetivo y alcance
 Cerrar el plan con tres cosas:
@@ -62,8 +62,21 @@ Afuera: funciones nuevas. La ola 7 (deploy desde Actions) sigue opcional y apart
   su propio contador (no se comparte con la consulta).
 - Versión **0.8.0**. Sin migración.
 
+## Decisiones de Franco (2026-12-03)
+- Aprobó corregir H1, H2 y H3 y dejar H4–H6 como se propuso.
+- openseec.com: **por ahora no se usa** (es un servicio externo de análisis al que habría que subir el código; no se
+  encontró quién lo hace ni sus términos).
+- Después del Cierre, encarar la ola 7.
+
 ## Evidencia
-(pendiente)
+- **Revisión de seguridad** (solo lectura): ver la sección de arriba.
+- **Pruebas primero:** 6 de las 7 pruebas nuevas fallaron (HSTS ×3, Referrer-Policy ×2, límite de registro/login).
+  La séptima («el límite de la consulta mantiene su mensaje») ya pasaba: queda como protección al tocar el límite.
+- **Después del código:** `dotnet test` → 179/179.
+  - `Services/LimiteConsulta.cs` pasó a `Services/LimitesPorIp.cs` con dos políticas: `consulta` y `cuenta`
+    (registro + login, contador compartido), cada una con su mensaje.
+  - HSTS con `UseHsts` fuera de desarrollo (en desarrollo no: el navegador recordaría HTTPS para localhost).
+- Versión 0.8.0.
 
 ## Próximo paso
-Franco aprueba (o cambia) las correcciones H1–H3.
+Pruebas primero (verlas fallar), después el código.

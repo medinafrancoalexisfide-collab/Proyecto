@@ -23,7 +23,7 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-5.md` |
 | 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | aceptada (Franco, 2026-12-03) · ficha `docs/olas/ola-6.md` |
 | 7 | Publico una versión nueva con un botón en GitHub Actions | 1 | propuesta (opcional) |
-| Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | diseñada, espera aprobación de las correcciones · ficha `docs/olas/cierre.md` |
+| Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | en curso · ficha `docs/olas/cierre.md` |
 
 Las olas 4, 5 y 6 no dependen entre sí: el orden entre ellas lo elige Franco.
 
@@ -78,7 +78,8 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Ola 6 aceptada. Cierre: revisión de seguridad hecha; Franco aprueba las correcciones (`docs/olas/cierre.md`).
+Cierre: correcciones H1–H3 hechas (179/179); falta CI, publicar 0.8.0 y la prueba final (`docs/olas/cierre.md`).
+Después, la ola 7.
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

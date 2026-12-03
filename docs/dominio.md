@@ -63,7 +63,7 @@ En espera → En presupuesto → Confirmado → Instalado
    (la usan el admin, `CambiarEstado`, y el cliente, `Cancelar`); las reglas están en `Services/TransicionesTurno.cs`. El cambio se guarda solo si el estado sigue siendo el que
    se leyó: dos cambios al mismo tiempo no se pisan.
 5. **La consulta pública no muestra datos personales:** solo fecha y estado (`ConsultaRespuesta` no tiene otros campos).
-   Tiene límite de consultas por IP (`Services/LimiteConsulta.cs`).
+   Tiene límite de consultas por IP (`Services/LimitesPorIp.cs`).
 6. **Un cliente solo ve y cancela sus propios turnos.** El admin ve todos.
 
 ## Flujos

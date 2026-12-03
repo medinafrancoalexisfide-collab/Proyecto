@@ -81,8 +81,17 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TurnoService>();
 builder.Services.AddScoped<SemillaAdmin>();
 
-// ---------- Límite de la consulta pública (por IP) ----------
-builder.Services.AddLimiteConsulta(builder.Configuration);
+// ---------- Límites por IP: consulta pública, registro y login ----------
+builder.Services.AddLimitesPorIp(builder.Configuration);
+
+// ---------- HSTS: "a este sitio entrá siempre por HTTPS" ----------
+// 30 días y sin subdominios (runasp.net no es nuestro). .NET no la manda a localhost ni por http.
+builder.Services.AddHsts(o =>
+{
+    o.MaxAge = TimeSpan.FromDays(30);
+    o.IncludeSubDomains = false;
+    o.Preload = false;
+});
 
 // Los enums (ej. EstadoTurno) viajan en el JSON como texto: "EnEspera", no 0.
 builder.Services.AddControllers()
@@ -121,8 +130,14 @@ app.Use(async (http, next) =>
     http.Response.Headers.ContentSecurityPolicy =
         "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'";
     http.Response.Headers.XContentTypeOptions = "nosniff";
+    http.Response.Headers["Referrer-Policy"] = "no-referrer"; // otros sitios no ven de qué página venimos
     await next();
 });
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts(); // en desarrollo no: el navegador recordaría HTTPS para localhost y molestaría con otros proyectos
+}
 
 app.UseHttpsRedirection();
 
@@ -132,7 +147,7 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseRateLimiter(); // solo actúa en los endpoints con [EnableRateLimiting] (la consulta pública)
+app.UseRateLimiter(); // solo actúa en los endpoints con [EnableRateLimiting] (consulta, registro y login)
 
 app.MapControllers();
 

@@ -86,7 +86,7 @@ Pruebas xUnit escritas primero.
 ## Decisiones (agregadas al implementar)
 - **El código se valida antes de buscar:** 8 caracteres del alfabeto sin ambiguos; si no, `400` (no gasta una consulta a
   la base en algo que no puede existir).
-- **El límite se configura en `Services/LimiteConsulta.cs`** y responde `429` con `ProblemDetails` en español y la
+- **El límite se configura en `Services/LimitesPorIp.cs (antes LimiteConsulta.cs)`** y responde `429` con `ProblemDetails` en español y la
   cabecera `Retry-After: 60`. Sin IP (no debería pasar detrás de IIS), todos comparten una sola cuenta: más estricto,
   no menos.
 - **Pruebas del límite por IP:** en las pruebas no hay IP real; un filtro **solo de pruebas** (`IpDePrueba`) la toma de
