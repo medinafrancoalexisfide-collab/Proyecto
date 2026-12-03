@@ -1,5 +1,5 @@
 # Como cliente, veo mis turnos con su estado y cancelo el activo
-Hito: verificado (criterios 1–10) · espera la aceptación de Franco. «Integrado» lo marca Franco.
+Hito: verificado · ola aceptada por Franco (2026-12-02). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 El cliente deja de depender del admin para saber cómo va su turno o para cancelarlo: ve todos sus turnos (el activo y
