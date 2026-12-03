@@ -22,7 +22,7 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | 4 | Como cliente, veo mis turnos con su estado y cancelo el activo | 3 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-4.md` |
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-5.md` |
 | 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | aceptada (Franco, 2026-12-03) · ficha `docs/olas/ola-6.md` |
-| 7 | Publico una versión nueva con un botón en GitHub Actions | 1 | entregada (falta que Franco acepte) · ficha `docs/olas/ola-7.md` |
+| 7 | Publico una versión nueva con un botón en GitHub Actions | 1 | aceptada (Franco, 2026-12-03) · ficha `docs/olas/ola-7.md` |
 | Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | aceptada (Franco, 2026-12-03) · ficha `docs/olas/cierre.md` |
 
 Las olas 4, 5 y 6 no dependen entre sí: el orden entre ellas lo elige Franco.
@@ -57,7 +57,7 @@ propuestas:
 |---|---|
 | Tests del frontend | Las reglas viven en la API y se prueban con xUnit; Angular se verifica por el camino real (navegador). Sin tests de Angular por ahora. |
 | Contraseña olvidada | Fuera de alcance (no hay mails). Si hace falta, una ola futura: el admin genera una contraseña temporal. |
-| Ola 7 (deploy desde Actions) | Queda en el plan como opcional. **Incierto:** falta comprobar que MonsterASP gratis acepte Web Deploy desde afuera. Mientras tanto se publica a mano. |
+| Ola 7 (deploy desde Actions) | Queda en el plan como opcional. (Resuelto en la ola 7: MonsterASP gratis acepta Web Deploy desde GitHub Actions.) |
 
 ## Decisiones pendientes (de Franco)
 
@@ -82,8 +82,10 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-**Plan cerrado:** olas 0–6 y el Cierre aceptados (0.8.0 en producción, 179/179 en CI).
-Ola 7 entregada: 0.9.0 publicada con el botón de GitHub Actions (`docs/olas/ola-7.md`); falta que Franco la acepte.
+**Plan completo:** olas 0–7 y el Cierre aceptados por Franco (2026-12-03). En producción: 0.9.0, publicada con el
+botón «Publicar» de GitHub Actions (ver `docs/deploy.md`).
+
+Si algún día se retoma: elegir una idea de «Cambios propuestos», escribir su ficha y que Franco la apruebe.
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

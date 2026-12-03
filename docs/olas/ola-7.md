@@ -1,5 +1,5 @@
 # Publico una versión nueva con un botón en GitHub Actions
-Hito: verificado · falta que Franco acepte la ola. «Integrado» lo marca Franco.
+Hito: verificado · ola aceptada por Franco (2026-12-03). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 Hoy publicar son 6 comandos en la terminal de Franco. La ola 7 lo convierte en **un botón**: en GitHub → Actions →
@@ -105,4 +105,4 @@ real del workflow y el sitio publicado.
   solo lo necesario: es una mejora, no una pérdida.
 
 ## Próximo paso
-Franco acepta (o no) la ola 7. Con eso el plan queda completo.
+Ninguno: con la ola 7 aceptada, el plan quedó completo. Lo que sigue (si algún día) está en `docs/estado.md`, «Cambios propuestos».
