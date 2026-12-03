@@ -1,5 +1,5 @@
 # Sin iniciar sesión, consulto fecha y estado con el código o el CUIT
-Hito: implementado (criterios 1–9 verificados en local y CI verde; falta el 10: publicar).
+Hito: verificado (criterios 1–10) · espera la aceptación de Franco. «Integrado» lo marca Franco.
 
 ## Objetivo y alcance
 Cualquier persona, sin cuenta ni sesión, consulta cómo va un turno: escribe el código de seguimiento o el CUIT y ve
@@ -108,7 +108,19 @@ Pruebas xUnit escritas primero.
 - **Sin migración:** la base no cambia.
 - Versión 0.7.0.
 - **CI:** run `47021685959` verde, 172/172 (commit `00c44ea`).
-- Pendiente: publicar y criterio 10.
+- **Producción** (Franco publicó 0.7.0, 2026-12-03; Web Deploy avisó `BACKUP_FAILED`: MonsterASP no pudo hacer su
+  copia previa del sitio, el deploy terminó bien). Comprobado desde afuera: `/api/salud` → 0.7.0; `/consulta` sirve
+  Angular; CSP presente.
+- **Límite en producción** (desde mi conexión, código inventado, nada se escribe): consultas 1–10 → 404; 11 y 12 → 429
+  con «Hiciste muchas consultas seguidas…» y `Retry-After: 60`; el login sigue respondiendo 401 (no afectado). Con un
+  proceso que mantuvo mi conexión bloqueada 6 minutos: pasaron exactamente 10 por minuto (60 en total) y 74 recibieron
+  429.
+- **Criterio 10** (Franco, celular con datos móviles, sin sesión): consultó su código y su CUIT y vio fecha y estado.
+  - La primera prueba de Franco fue después de que terminó mi bloqueo: demostraba la consulta, pero no el «por IP».
+    Se repitió: bloqueé de nuevo mi conexión desde las 08:49:59 y Franco consultó a las 08:50. En las dos ventanas de
+    un minuto que cubren las 08:50, a mi conexión le pasaron las **10** consultas completas (08:50:01–08:50:10 y
+    08:50:57–08:51:06). Con un límite único para todo el sitio, la consulta de Franco habría ocupado uno de esos
+    lugares (me habrían pasado 9) o lo habría frenado. Conclusión: **el límite es por IP** detrás de IIS en MonsterASP.
 
 ## Próximo paso
-Franco publica 0.7.0 (sin SSMS). Después: prueba del límite en producción (criterio 10).
+Franco acepta (o no) la ola 6. Después: Cierre (y la ola 7, opcional).
