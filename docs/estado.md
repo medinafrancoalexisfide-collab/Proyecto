@@ -21,9 +21,9 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | 3 | Como cliente, pido un turno eligiendo una fecha libre y recibo mi código | 2 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-3.md` |
 | 4 | Como cliente, veo mis turnos con su estado y cancelo el activo | 3 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-4.md` |
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-5.md` |
-| 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | entregada (espera aceptación) · ficha `docs/olas/ola-6.md` |
+| 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | aceptada (Franco, 2026-12-03) · ficha `docs/olas/ola-6.md` |
 | 7 | Publico una versión nueva con un botón en GitHub Actions | 1 | propuesta (opcional) |
-| Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | propuesta |
+| Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | diseñada, espera aprobación de las correcciones · ficha `docs/olas/cierre.md` |
 
 Las olas 4, 5 y 6 no dependen entre sí: el orden entre ellas lo elige Franco.
 
@@ -78,8 +78,7 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Ola 6 entregada (0.7.0 en producción, criterios 1–10 con evidencia; límite por IP comprobado). Espera la aceptación
-de Franco. Quedan: Cierre y la ola 7 (opcional).
+Ola 6 aceptada. Cierre: revisión de seguridad hecha; Franco aprueba las correcciones (`docs/olas/cierre.md`).
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

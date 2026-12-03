@@ -1,5 +1,5 @@
 # Sin iniciar sesión, consulto fecha y estado con el código o el CUIT
-Hito: verificado (criterios 1–10) · espera la aceptación de Franco. «Integrado» lo marca Franco.
+Hito: verificado · ola aceptada por Franco (2026-12-03). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 Cualquier persona, sin cuenta ni sesión, consulta cómo va un turno: escribe el código de seguimiento o el CUIT y ve
