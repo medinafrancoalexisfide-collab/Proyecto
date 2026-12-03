@@ -1,0 +1,117 @@
+# Como admin, veo todos los turnos y les cambio el estado
+Hito: diseñado · espera la aprobación de Franco.
+
+## Objetivo y alcance
+La empresa empieza a usar el sistema: el administrador entra con su cuenta, ve todos los turnos con los datos del
+cliente (para llamarlo) y los avanza de estado: `En espera → En presupuesto → Confirmado → Instalado`, o los cancela.
+El primer admin se crea solo al arrancar la app, con email y contraseña de configuración (nunca en el repo).
+
+Afuera: que el cliente vea sus turnos y cancele (ola 4), consulta pública (ola 6), crear más admins desde la pantalla,
+editar fecha o dirección de un turno, borrar turnos.
+
+## Pantallas
+```
+/admin/turnos
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Turnos                                      Estado: [Activos ▾]                  │
+│                                                    (Activos / En espera / ... /  │
+│                                                     Instalado / Cancelado / Todos)│
+│ Fecha        Código     Cliente           Teléfono   Dirección            Estado │
+│ ju 10/12/26  K7QM-3XPA  Medina, Franco    3764...    Av. Uruguay 1234,    En espera
+│                         CUIT 20-...-5               Posadas                       │
+│                         Obs.: segundo piso           [En presupuesto ▾] [Cambiar] │
+│ ...                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+- Al iniciar sesión, el admin va a `/admin/turnos`; el cliente sigue yendo a `/inicio`. Un cliente que escribe
+  `/admin/turnos` a mano vuelve a `/inicio` (y la API igual le responde `403`).
+- El desplegable de cada fila ofrece **solo los estados válidos** desde el actual. Los turnos `Instalado` y `Cancelado`
+  no tienen desplegable (son finales).
+- Pasar a `Cancelado` o `Instalado` pide confirmación («¿Cancelar el turno K7QM-3XPA? No se puede deshacer»), porque no
+  tiene vuelta atrás.
+- Ordenados por fecha, los más próximos primero.
+
+## Criterios
+Pruebas xUnit escritas primero.
+
+**Primer admin (semilla)**
+1. Al arrancar con `AdminInicial:Email` y `AdminInicial:Password` configurados y sin ningún admin → se crea la cuenta con
+   rol `Administrador` y puede iniciar sesión (el JWT dice `role: Administrador`).
+2. Al arrancar otra vez → no crea otro ni cambia la contraseña (la semilla solo actúa si no hay ningún admin).
+3. Sin configuración → la app arranca igual y deja un aviso en el log (sin admin no se rompe el resto del sitio). La
+   contraseña **nunca** aparece en el log.
+
+**Ver todos los turnos**
+4. `GET /api/admin/turnos` como admin → `200` con todos los turnos (de todos los clientes) y los datos del cliente:
+   nombre, apellido, CUIT, teléfono, email; y del turno: código, fecha, dirección, localidad, observaciones, estado.
+   Ordenados por fecha.
+5. `?estado=Confirmado` filtra por ese estado; `?estado=Activos` trae los tres activos; sin filtro, todos. Un estado
+   inexistente → `400`.
+6. Sin sesión → `401`. Como cliente → `403`.
+
+**Cambiar estado** (regla 4 del dominio: `TurnoService.CambiarEstado` es la única puerta)
+7. Transiciones válidas (unitaria, todas las combinaciones): hacia adelante sí, saltando pasos también
+   (`En espera → Confirmado`); hacia atrás no; desde `Instalado` o `Cancelado`, nada; al mismo estado, no;
+   a `Cancelado` desde cualquier activo, sí.
+8. `PUT /api/admin/turnos/{id}/estado` con una transición válida → `200` con el turno actualizado; se guarda la fecha y
+   hora del cambio (`ActualizadoEn`).
+9. Transición inválida → `409` con mensaje («Un turno Confirmado no puede volver a En espera.»). Turno inexistente →
+   `404`. Como cliente → `403`.
+10. Cancelar libera la fecha: después de que el admin cancela, otro cliente puede pedir ese día; y el cliente del turno
+    cancelado puede pedir uno nuevo.
+11. **Cambio simultáneo:** si el turno cambió de estado entre que el admin lo vio y apretó «Cambiar» (otra pestaña, o
+    el cliente cancelando en la ola 4), el segundo cambio no pisa al primero → `409` «El turno cambió mientras tanto.
+    Recargá la lista.»
+12. Instalado antes de la fecha → ver decisión abierta B.
+
+**Camino real**
+13. Navegador (local): ingreso como admin → caigo en `/admin/turnos` → veo el turno que pidió un cliente → lo paso a
+    `En presupuesto` y después a `Confirmado` → filtro por `Confirmado` y aparece → lo cancelo (con confirmación) → la
+    fecha vuelve a estar libre en el calendario del cliente. Un cliente que entra a `/admin/turnos` vuelve a `/inicio`.
+14. Publicado (0.5.0): Franco configura el admin inicial en MonsterASP, aplica el script de la base si hace falta y
+    repite el criterio 13 en producción.
+
+## Toca
+- Dominio: reglas 4 (transiciones) y 6 (el admin ve todos). Flujos «Crear primer admin», «Ver todos los turnos» y
+  «Cambiar estado».
+- API: `Services/SemillaAdmin.cs` (nuevo), `TurnoService.CambiarEstado` y `Listar`, `TurnoRepository` (consultas
+  nuevas), `Controllers/AdminTurnosController.cs` (nuevo, `[Authorize(Roles = Administrador)]`), DTOs nuevos.
+- Angular: página `/admin/turnos`, guard por rol, a dónde va cada rol al iniciar sesión.
+- Configuración: `AdminInicial:Email` y `AdminInicial:Password` en user-secrets (local) y como variables de entorno
+  `AdminInicial__Email` y `AdminInicial__Password` en MonsterASP (las cargás vos).
+
+## Decisiones (propuestas, a aprobar)
+- **Las transiciones válidas viven en una clase pura** (`TransicionesTurno`), igual que `CalendarioTurnos` en la ola 3:
+  se prueba sin base ni HTTP. El servicio la usa; nadie más cambia el estado.
+- **Cambio simultáneo sin columna nueva:** el `UPDATE` se hace con la condición «donde el estado todavía es el que
+  vi» (`ExecuteUpdateAsync` de EF Core). Si no actualizó ninguna fila, alguien lo cambió antes → `409`. Es la forma más
+  simple de que dos cambios no se pisen, y prepara el terreno para la ola 4 (el cliente cancela mientras el admin
+  confirma).
+- **El admin se identifica por id del turno** en la URL (`/api/admin/turnos/15/estado`), no por el código: el código es
+  para el cliente y la consulta pública.
+- **Sin paginación:** con un turno por día hábil son unos 250 por año; la lista entra entera. Si algún día molesta, se
+  agrega.
+- **La semilla corre al arrancar** (antes de atender pedidos), usando `UserManager` de Identity, que hashea la
+  contraseña. Si el email ya existe como cliente, **no** lo convierte en admin (log de error): un admin se crea a
+  propósito, no por casualidad.
+- **Después del primer arranque podés borrar la variable `AdminInicial__Password`** de MonsterASP: la cuenta ya quedó
+  creada y la contraseña solo vive hasheada en la base. Así no queda un secreto de más dando vueltas.
+- Versión 0.5.0.
+
+## Decisiones abiertas (las decidís vos)
+- **A. CUIT del admin.** Hoy el CUIT es obligatorio y único para toda cuenta, pero el admin no es cliente.
+  - **A1 (recomendada):** el CUIT pasa a ser opcional en la base (el admin no tiene) y sigue siendo obligatorio al
+    registrarse como cliente. Requiere una migración chica (columna que acepta vacío + índice único que ignora los
+    vacíos) y que corras el script en producción, como en la ola 3.
+  - **A2:** el admin guarda un CUIT vacío. Sin migración, pero queda un dato «trucho» en la base y el índice único
+    solo permite un admin así.
+- **B. ¿Se puede marcar `Instalado` antes de la fecha del turno?**
+  - **B1 (recomendada):** no. `Instalado` solo si la fecha ya llegó (hoy o antes, en hora de Argentina). Evita marcar
+    por error un turno del mes que viene, y como `Instalado` es final, no se podría corregir.
+  - **B2:** sí, sin restricción. Más flexible si alguna vez se adelanta un trabajo.
+
+## Evidencia
+(pendiente)
+
+## Próximo paso
+Franco aprueba la ficha (o la corrige) y decide A y B. Recién ahí se escriben las pruebas.

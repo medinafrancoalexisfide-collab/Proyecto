@@ -1,5 +1,5 @@
 # Pedir un turno eligiendo una fecha libre y recibir el código
-Hito: verificado (criterios 1–14) · espera la aceptación de Franco. «Integrado» lo marca Franco.
+Hito: verificado · ola aceptada por Franco (2026-12-02). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 Un cliente con sesión elige un día libre en un calendario, completa la dirección y recibe su código de seguimiento.
