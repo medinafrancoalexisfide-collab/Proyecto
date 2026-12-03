@@ -77,6 +77,8 @@ Afuera: funciones nuevas. La ola 7 (deploy desde Actions) sigue opcional y apart
     (registro + login, contador compartido), cada una con su mensaje.
   - HSTS con `UseHsts` fuera de desarrollo (en desarrollo no: el navegador recordaría HTTPS para localhost).
 - Versión 0.8.0.
+- **CI:** run `47103553820` verde, 179/179 (commit `fbedc5c`).
 
 ## Próximo paso
-Pruebas primero (verlas fallar), después el código.
+Franco publica 0.8.0 (sin cambios en la base). Después compruebo desde afuera las cabeceras y el límite del login
+(criterio 4), y Franco hace la prueba final (criterio 5) y resuelve H7 y H8 (criterio 6).
