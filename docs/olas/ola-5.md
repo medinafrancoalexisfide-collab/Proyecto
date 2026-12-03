@@ -1,5 +1,5 @@
 # Como admin, veo todos los turnos y les cambio el estado
-Hito: implementado (criterios 1–13 y 15 verificados en local y CI verde; falta el 14: publicar).
+Hito: verificado (criterios 1–15) · espera la aceptación de Franco. «Integrado» lo marca Franco.
 
 ## Objetivo y alcance
 La empresa empieza a usar el sistema: el administrador entra con su cuenta, ve todos los turnos con los datos del
@@ -149,8 +149,10 @@ Pruebas xUnit escritas primero.
   `/api/admin/turnos` sin token o con token falso → 401; `/api/turnos/disponibilidad` sin token → 401; login con email
   inexistente → 401 (la base conecta); `/admin/turnos` sirve Angular y el JS publicado incluye la pantalla nueva;
   `/api/nada` → 404; cabeceras CSP y nosniff presentes.
-- Pendiente: criterio 14 (Franco, en producción, con la cuenta del admin).
+- **Criterio 14** (Franco, en producción, 2026-12-02): entró como admin, vio su turno de cliente, lo pasó a Cancelado
+  → desapareció de los activos y la fecha volvió a estar disponible para pedir.
+- Franco decidió **dejar por ahora la variable `AdminInicial__Password`** en el panel (anotado como deuda en
+  `docs/estado.md`).
 
 ## Próximo paso
-Franco carga `AdminInicial__Email` y `AdminInicial__Password` en MonsterASP, aplica `db/migraciones.sql` en
-producción y publica 0.5.0.
+Franco acepta (o no) la ola 5 y elige la próxima: 4 o 6.
