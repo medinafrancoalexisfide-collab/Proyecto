@@ -1,5 +1,5 @@
 # Sin iniciar sesión, consulto fecha y estado con el código o el CUIT
-Hito: implementado (criterios 1–9 verificados en local; falta CI y el 10, publicar).
+Hito: implementado (criterios 1–9 verificados en local y CI verde; falta el 10: publicar).
 
 ## Objetivo y alcance
 Cualquier persona, sin cuenta ni sesión, consulta cómo va un turno: escribe el código de seguimiento o el CUIT y ve
@@ -107,7 +107,8 @@ Pruebas xUnit escritas primero.
   - Con sesión, en celular, la barra ocupa dos renglones pero entra y se lee (comprobado aparte).
 - **Sin migración:** la base no cambia.
 - Versión 0.7.0.
-- Pendiente: CI, publicar y criterio 10.
+- **CI:** run `47021685959` verde, 172/172 (commit `00c44ea`).
+- Pendiente: publicar y criterio 10.
 
 ## Próximo paso
-Push y CI. Franco publica 0.7.0 (sin SSMS).
+Franco publica 0.7.0 (sin SSMS). Después: prueba del límite en producción (criterio 10).
