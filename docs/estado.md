@@ -18,7 +18,7 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | 0 | Constitución, dominio, estado y README escritos | — | aceptada (Franco, 2026-12-02) |
 | 1 | Abro `turnosaires.runasp.net` y veo un mensaje que Angular trajo de la API | 0 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-1.md` |
 | 2 | Me registro como cliente, inicio sesión y veo «Hola, <nombre>» | 1 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-2.md` |
-| 3 | Como cliente, pido un turno eligiendo una fecha libre y recibo mi código | 2 | en curso · ficha `docs/olas/ola-3.md` |
+| 3 | Como cliente, pido un turno eligiendo una fecha libre y recibo mi código | 2 | entregada (espera aceptación) · ficha `docs/olas/ola-3.md` |
 | 4 | Como cliente, veo mis turnos con su estado y cancelo el activo | 3 | propuesta |
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | propuesta |
 | 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | propuesta |
@@ -63,6 +63,12 @@ propuestas:
 
 Ninguna por ahora.
 
+## Cambios propuestos (ideas para más adelante)
+
+| Idea | De dónde sale | Estado | Qué movería |
+|---|---|---|---|
+| Varios turnos activos por cliente (ej. varios equipos, uno que llega más tarde por envío) | Franco, al probar la ola 3 (2026-12-02) | **Por ahora se deja así.** Reabre la decisión cerrada «un turno activo por cliente». | Regla 2 de `docs/dominio.md` (pasa a «hasta N» o sin límite); migración que quita `IX_Turnos_Cliente_Activo` (el tope N quedaría en el servicio); consulta por CUIT (ola 6) devuelve una lista; cancelar (ola 4) elige cuál turno. |
+
 ## Deuda consciente
 
 | Deuda | Motivo |
@@ -71,7 +77,8 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Ola 3 en curso: ver `docs/olas/ola-3.md`.
+Ola 3 entregada (0.3.0 en producción, criterios 1–14 con evidencia). Espera la aceptación de Franco y que elija la
+próxima ola: 4 (ver mis turnos y cancelar), 5 (administrador) o 6 (consulta pública).
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

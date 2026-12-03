@@ -1,5 +1,5 @@
 # Pedir un turno eligiendo una fecha libre y recibir el código
-Hito: implementado (criterios 1–13 verificados en local; falta CI y el 14, publicar)
+Hito: verificado (criterios 1–14) · espera la aceptación de Franco. «Integrado» lo marca Franco.
 
 ## Objetivo y alcance
 Un cliente con sesión elige un día libre en un calendario, completa la dirección y recibe su código de seguimiento.
@@ -106,7 +106,15 @@ Pruebas xUnit escritas primero. «Hoy» se fija en las pruebas con un reloj fals
 - **Script de producción** `db/migraciones.sql`: simulado el paso real (script viejo → nuevo → nuevo otra vez) sobre una
   base descartable: sin errores; 2 migraciones, 3 índices, 2 roles.
 - Versión 0.3.0.
-- Pendiente: CI, migración en producción (Franco, SSMS), publicar y criterio 14.
+- **CI:** run `46995495139` verde, 75/75 pruebas (commit `50866ba`), contra SQL Server en contenedor.
+- **Migración en producción** (Franco, SSMS, 2026-12-02): `db/migraciones.sql` aplicado; `__EFMigrationsHistory`
+  muestra 2 filas (`_Inicial` y `_Turnos`).
+- **Publicado** 0.3.0 por Franco con Web Deploy. Comprobado desde afuera: `GET /api/salud` → versión 0.3.0;
+  `/api/turnos` sin token → 401; ruta de Angular `/pedir-turno` → sirve la app.
+- **Criterio 14** (Franco, en producción, con su cuenta): pidió un turno y lo recibió con código; al pedir otro en otra
+  fecha, la app muestra «Ya tenés un turno activo (código …)».
+- Observación de Franco al probar: en la realidad un cliente podría necesitar varios turnos (varios equipos, uno que
+  llega más tarde). **Por ahora se deja así**; anotado como cambio propuesto en `docs/estado.md`.
 
 ## Próximo paso
-Push y CI. Franco aplica `db/migraciones.sql` en producción y publica 0.3.0.
+Franco acepta (o no) la ola 3 y elige la próxima: 4, 5 o 6.
