@@ -37,6 +37,11 @@ const formatoMes = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'nume
 
 /** "jueves, 10/12/2026" */
 export const fechaLarga = (iso: string) => formatoLargo.format(aFecha(iso));
+const formatoCorto = new Intl.DateTimeFormat('es-AR', {
+  weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
+});
+/** "jue, 10/12/2026" */
+export const fechaCorta = (iso: string) => formatoCorto.format(aFecha(iso));
 /** "jueves, 10 de diciembre" (para lectores de pantalla) */
 export const fechaAccesible = (iso: string) => formatoAccesible.format(aFecha(iso));
 /** "diciembre de 2026" */

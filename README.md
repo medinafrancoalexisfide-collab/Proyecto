@@ -38,6 +38,8 @@ dotnet tool restore   # instala dotnet-ef en la versión fijada por el repo
 # Secretos de desarrollo (quedan en tu perfil de Windows, fuera del repo)
 dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost;Database=TurnosAires;Trusted_Connection=True;TrustServerCertificate=True" --project src/Proyecto.Api
 dotnet user-secrets set "Jwt:Clave" "<al menos 32 caracteres al azar>" --project src/Proyecto.Api
+dotnet user-secrets set "AdminInicial:Email" "admin@turnos.local" --project src/Proyecto.Api
+dotnet user-secrets set "AdminInicial:Password" "<al menos 8 caracteres>" --project src/Proyecto.Api
 
 # Crea la base TurnosAires con las migraciones
 dotnet ef database update --project src/Proyecto.Api

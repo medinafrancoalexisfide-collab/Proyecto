@@ -46,7 +46,7 @@ export class IngresarPagina {
     this.errores.set([]);
     const { email, password } = this.form.getRawValue();
     this.auth.ingresar(email, password).subscribe({
-      next: () => this.router.navigateByUrl('/inicio'),
+      next: () => this.router.navigateByUrl(this.auth.inicio()),
       error: (e) => {
         this.errores.set(mensajesDeError(e));
         this.enviando.set(false);

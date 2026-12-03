@@ -1,6 +1,6 @@
 # Mapa del dominio
 
-Actualizado: 2026-12-02 · commit: ola 3 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
+Actualizado: 2026-12-02 · commit: ola 5 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
 existen.
 
 ## Entidades
@@ -18,7 +18,7 @@ existen.
 | Email | Sí | Es el usuario de login. Único. No se confirma (el hosting no manda mails). |
 | Contraseña | Sí | Mínimo 8 caracteres. Identity la guarda hasheada. |
 | Nombre y apellido | Sí (cliente) | |
-| CUIT/CUIL | Sí (cliente) | 11 dígitos, dígito verificador válido, **único**. Se guarda sin guiones. |
+| CUIT/CUIL | Sí (cliente) | 11 dígitos, dígito verificador válido, **único**. Se guarda sin guiones. El admin no tiene (vacío en la base; el índice único ignora los vacíos). |
 | Teléfono | Sí (cliente) | |
 | Rol | Sí | `Cliente` al registrarse. `Administrador` solo por la semilla inicial. |
 
@@ -45,6 +45,8 @@ En espera → En presupuesto → Confirmado → Instalado
 - **Solo avanza.** El admin puede saltar pasos hacia adelante (ej. `En espera → Confirmado`), nunca volver atrás.
 - **Activos:** `En espera`, `En presupuesto` y `Confirmado`. **Finales:** `Instalado` y `Cancelado`; no cambian más.
 - **Cancelado libera la fecha.** Instalado la mantiene ocupada (ya se usó ese día).
+- **`Instalado` solo desde la fecha del turno** (hoy o antes, en hora de Argentina): no se marca instalado algo que
+  todavía no se hizo.
 - Quién mueve el estado: el **admin**, cualquier transición válida. El **cliente**, solo a `Cancelado` y solo su turno
   activo.
 
@@ -57,8 +59,9 @@ En espera → En presupuesto → Confirmado → Instalado
    `Confirmado`. También con índice único filtrado (`IX_Turnos_Cliente_Activo`).
 3. **Fechas pedibles:** lunes a viernes, desde mañana hasta 60 días, en hora de Argentina. Una fecha tomada **no se
    puede elegir** (el calendario la muestra deshabilitada y la API la rechaza igual).
-4. **Transiciones válidas solamente** (ver Estados). `TurnoService.CambiarEstado` *(a crear)* es la única puerta para
-   cambiar el estado.
+4. **Transiciones válidas solamente** (ver Estados). `TurnoService.CambiarEstado` es la única puerta para cambiar el
+   estado; las reglas están en `Services/TransicionesTurno.cs`. El cambio se guarda solo si el estado sigue siendo el que
+   se leyó: dos cambios al mismo tiempo no se pisan.
 5. **La consulta pública no muestra datos personales:** solo fecha y estado.
 6. **Un cliente solo ve y cancela sus propios turnos.** El admin ve todos.
 
@@ -71,7 +74,7 @@ En espera → En presupuesto → Confirmado → Instalado
 | Solicitar turno | Cliente | Elige fecha libre en el calendario, completa dirección → turno `En espera` con código. `GET /api/turnos/disponibilidad`, `POST /api/turnos` | 3 ✔ |
 | Ver mis turnos | Cliente | Lista con código, fecha y estado. | 4 |
 | Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. | 4 |
-| Ver todos los turnos | Admin | Lista con datos del cliente, filtrable por estado. | 5 |
-| Cambiar estado | Admin | Transición válida. | 5 |
+| Ver todos los turnos | Admin | Lista con datos del cliente, filtrable por estado (uno, activos o todos). `GET /api/admin/turnos?estado=` | 5 ✔ |
+| Cambiar estado | Admin | Transición válida; si el turno cambió mientras tanto, 409. `PUT /api/admin/turnos/{id}/estado` | 5 ✔ |
 | Consultar estado | Cualquiera | Por código → fecha y estado. Por CUIT → fecha y estado del turno activo, o «sin turno activo». | 6 |
-| Crear primer admin | Sistema | Al arrancar, si no hay admin, se crea con email y contraseña de configuración. | 5 |
+| Crear primer admin | Sistema | Al arrancar, si no hay admin, se crea con email y contraseña de configuración (`Services/SemillaAdmin.cs`). | 5 ✔ |

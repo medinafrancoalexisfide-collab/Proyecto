@@ -52,7 +52,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             u.Property(x => x.Telefono).HasMaxLength(30);
 
             // Regla: un CUIT por cuenta. La base lo garantiza aunque lleguen dos registros al mismo tiempo.
-            u.HasIndex(x => x.Cuit).IsUnique();
+            // El filtro deja afuera las cuentas sin CUIT (los admins), para que puedan ser varias.
+            u.HasIndex(x => x.Cuit).IsUnique().HasFilter("[Cuit] IS NOT NULL");
         });
 
         // Los dos roles existen siempre: los crea la migración. Ids fijos para que la migración no cambie cada vez.

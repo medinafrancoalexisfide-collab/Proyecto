@@ -43,6 +43,12 @@ export class AuthService {
   /** Datos visibles de la sesión actual (o null). Los componentes leen esto, no localStorage. */
   readonly actual = this.sesion.asReadonly();
   readonly conSesion = computed(() => this.sesion() !== null);
+  readonly esAdmin = computed(() => this.sesion()?.rol === 'Administrador');
+
+  /** Pantalla de entrada según el rol: el admin va a la lista de turnos; el cliente, a su inicio. */
+  inicio(): string {
+    return this.esAdmin() ? '/admin/turnos' : '/inicio';
+  }
 
   token(): string | null {
     const s = this.sesion();

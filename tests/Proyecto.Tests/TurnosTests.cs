@@ -337,6 +337,15 @@ internal static class Fechas
 
     public static DateOnly Siguiente() => Habiles[Interlocked.Increment(ref _proxima) - 1];
 
+    private static int _lejana = 100;
+    private static int _pasada;
+
+    /// <summary>Más allá de los 60 días: solo para turnos cargados directo en la base (no se pueden pedir).</summary>
+    public static DateOnly Lejana() => Hoy.AddDays(Interlocked.Increment(ref _lejana));
+
+    /// <summary>Un día del pasado, distinto en cada llamada (turnos cargados directo en la base).</summary>
+    public static DateOnly Pasada() => Hoy.AddDays(-Interlocked.Increment(ref _pasada));
+
     public static DateOnly PrimerDiaDeLaSemana(DayOfWeek dia) =>
         Enumerable.Range(1, 7).Select(n => Hoy.AddDays(n)).First(d => d.DayOfWeek == dia);
 }

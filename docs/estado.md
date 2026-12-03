@@ -20,7 +20,7 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | 2 | Me registro como cliente, inicio sesión y veo «Hola, <nombre>» | 1 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-2.md` |
 | 3 | Como cliente, pido un turno eligiendo una fecha libre y recibo mi código | 2 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-3.md` |
 | 4 | Como cliente, veo mis turnos con su estado y cancelo el activo | 3 | propuesta |
-| 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | diseñada, espera aprobación · ficha `docs/olas/ola-5.md` |
+| 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | en curso · ficha `docs/olas/ola-5.md` |
 | 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | propuesta |
 | 7 | Publico una versión nueva con un botón en GitHub Actions | 1 | propuesta (opcional) |
 | Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | propuesta |
@@ -77,7 +77,7 @@ Ninguna por ahora.
 
 ## Próximo paso
 
-Ola 3 aceptada. Ola 5 diseñada: Franco revisa `docs/olas/ola-5.md` y decide los puntos abiertos antes de programar.
+Ola 5 implementada y verificada en local: falta CI y que Franco publique (ver `docs/olas/ola-5.md`).
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

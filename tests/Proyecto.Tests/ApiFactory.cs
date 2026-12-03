@@ -11,7 +11,8 @@ namespace Proyecto.Tests;
 /// Levanta la API real en memoria (sin abrir puertos) con:
 /// - una base SQL Server propia, TurnosAires_Tests_xxxx, que se crea con las migraciones y se borra al terminar;
 /// - un wwwroot falso en una carpeta temporal, para no depender de que Angular esté compilado;
-/// - una clave JWT solo de prueba.
+/// - una clave JWT solo de prueba;
+/// - un admin inicial de prueba (la semilla lo crea al arrancar).
 /// El servidor sale de la variable de entorno PRUEBAS_SQLSERVER (en el CI) o, si no está, de localhost con Windows.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
@@ -20,6 +21,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string ClaveJwt = "clave-solo-para-pruebas-no-usar-en-ningun-lado-0123456789";
     public const string Emisor = "TurnosAires";
     public const string Audiencia = "TurnosAires";
+    public const string AdminEmail = "admin-semilla@ejemplo.com";
+    public const string AdminPassword = "clave-del-admin-de-prueba";
 
     private readonly string _wwwroot = Path.Combine(Path.GetTempPath(), "proyecto-tests-" + Guid.NewGuid().ToString("N"));
     public string CadenaConexion { get; }
@@ -47,12 +50,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:Clave", ClaveJwt);
         builder.UseSetting("Jwt:Emisor", Emisor);
         builder.UseSetting("Jwt:Audiencia", Audiencia);
+        builder.UseSetting("AdminInicial:Email", AdminEmail);
+        builder.UseSetting("AdminInicial:Password", AdminPassword);
     }
 
     public async Task InitializeAsync()
     {
-        using var scope = Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+        // La base se migra ANTES de arrancar la app: al arrancar, la semilla del admin ya la necesita.
+        var opciones = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(CadenaConexion).Options;
+        await using var db = new AppDbContext(opciones);
+        await db.Database.MigrateAsync();
     }
 
     async Task IAsyncLifetime.DisposeAsync()

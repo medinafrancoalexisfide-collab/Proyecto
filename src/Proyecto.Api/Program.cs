@@ -79,6 +79,7 @@ builder.Services.AddScoped<TurnoRepository>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TurnoService>();
+builder.Services.AddScoped<SemillaAdmin>();
 
 // Los enums (ej. EstadoTurno) viajan en el JSON como texto: "EnEspera", no 0.
 builder.Services.AddControllers()
@@ -86,6 +87,22 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// ---------- Primer admin ----------
+// Antes de atender pedidos: si no hay ningún admin, lo crea con la configuración. Si falla (ej. la base no responde),
+// se anota en el log y la app arranca igual: el resto del sitio no depende del admin.
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        await scope.ServiceProvider.GetRequiredService<SemillaAdmin>()
+            .Sembrar(app.Configuration["AdminInicial:Email"], app.Configuration["AdminInicial:Password"]);
+    }
+    catch (Exception e)
+    {
+        app.Logger.LogError(e, "No se pudo correr la semilla del admin inicial.");
+    }
+}
 
 app.UseExceptionHandler();
 

@@ -254,7 +254,6 @@ namespace Proyecto.Api.Data.Migraciones
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Cuit")
-                        .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("nchar(11)")
                         .IsFixedLength();
@@ -312,7 +311,8 @@ namespace Proyecto.Api.Data.Migraciones
                     b.HasKey("Id");
 
                     b.HasIndex("Cuit")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Cuit] IS NOT NULL");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");

@@ -80,6 +80,32 @@ button.secundario {
   margin: 0.25rem 0;
 }
 
+/* Pantallas con tablas (admin): más ancho que los formularios.
+   "body" adelante para ganarle al max-width de main que pone app.css (mismo peso, y app.css se carga después). */
+body main:has(.pagina-ancha) {
+  max-width: 72rem;
+}
+
+select {
+  padding: 0.45rem 0.5rem;
+  font: inherit;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: #fff;
+}
+
+select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primario) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.aviso {
+  padding: 0.5rem 0.75rem;
+  color: #1d5e20;
+  background: #e8f5e9;
+  border-radius: 6px;
+}
+
 a.boton {
   display: inline-block;
   margin-top: 0.5rem;

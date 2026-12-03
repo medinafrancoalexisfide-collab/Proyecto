@@ -23,6 +23,30 @@ public class TurnoRepository(AppDbContext db)
     public Task<Turno?> ActivoDe(string clienteId) =>
         db.Turnos.FirstOrDefaultAsync(t => t.ClienteId == clienteId && Activos.Contains(t.Estado));
 
+    /// <summary>Turnos con los datos del cliente, ordenados por fecha. Sin estados = todos.</summary>
+    public Task<List<Turno>> ListarConCliente(IReadOnlyCollection<EstadoTurno>? estados) =>
+        db.Turnos
+            .AsNoTracking()
+            .Include(t => t.Cliente)
+            .Where(t => estados == null || estados.Contains(t.Estado))
+            .OrderBy(t => t.Fecha)
+            .ThenBy(t => t.Id)
+            .ToListAsync();
+
+    public Task<Turno?> BuscarConCliente(int id) =>
+        db.Turnos.AsNoTracking().Include(t => t.Cliente).FirstOrDefaultAsync(t => t.Id == id);
+
+    /// <summary>
+    /// Cambia el estado solo si todavía está en <paramref name="desde"/> (un UPDATE con esa condición). Devuelve false
+    /// si no actualizó nada: alguien lo cambió antes. Así dos cambios al mismo tiempo no se pisan.
+    /// </summary>
+    public async Task<bool> CambiarEstado(int id, EstadoTurno desde, EstadoTurno hacia, DateTimeOffset ahora) =>
+        await db.Turnos
+            .Where(t => t.Id == id && t.Estado == desde)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(t => t.Estado, hacia)
+                .SetProperty(t => t.ActualizadoEn, ahora)) == 1;
+
     /// <summary>Guarda el turno. Si choca con un índice único, lanza ConflictoUnicoException diciendo cuál.</summary>
     public async Task Agregar(Turno turno)
     {

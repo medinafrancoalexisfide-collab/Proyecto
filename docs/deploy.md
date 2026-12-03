@@ -76,13 +76,19 @@ Las migraciones **no** se aplican solas: Franco revisa y corre el script.
 
 ## Configuración secreta en el servidor
 
-En el panel del sitio: **Scripting → Advanced settings → Environment variables**. Dos variables (los `__` equivalen a
-`:` de la configuración de .NET):
+En el panel del sitio: **Scripting → Advanced settings → Environment variables**. Los `__` equivalen a `:` de la
+configuración de .NET:
 
 | Variable | Valor |
 |---|---|
 | `Jwt__Clave` | Clave al azar de 48 bytes en base64. Se genera sin mostrarla: `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b) \| Set-Clipboard` |
 | `ConnectionStrings__Default` | `Server=db84689.databaseasp.net,1433;Database=db84689;User Id=db84689;Password=<clave>;Encrypt=True;TrustServerCertificate=True;` — la clave sin comillas; `=`, `#` y `@` están bien, `;` no (comprobado). |
+| `AdminInicial__Email` | Email del primer administrador (desde la ola 5). |
+| `AdminInicial__Password` | Su contraseña: mínimo 8 caracteres, generada al azar y guardada en tu gestor de contraseñas. **Después del primer arranque se puede borrar**: la cuenta ya quedó creada y la contraseña vive solo hasheada en la base. |
+
+**Primer admin (ola 5):** al arrancar, si no hay ningún administrador, la app lo crea con esas dos variables. Si ya hay
+uno, no hace nada (no crea otro ni cambia contraseñas). Nunca convierte en admin la cuenta de un cliente. La contraseña
+no se escribe en el log.
 
 No usar un `appsettings.Production.json` subido a mano: el perfil borra del servidor lo que no está en el paquete.
 

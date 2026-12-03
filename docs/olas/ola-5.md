@@ -1,5 +1,5 @@
 # Como admin, veo todos los turnos y les cambio el estado
-Hito: diseñado · espera la aprobación de Franco.
+Hito: implementado (criterios 1–13 y 15 verificados en local; falta CI y el 14, publicar).
 
 ## Objetivo y alcance
 La empresa empieza a usar el sistema: el administrador entra con su cuenta, ve todos los turnos con los datos del
@@ -62,7 +62,13 @@ Pruebas xUnit escritas primero.
 11. **Cambio simultáneo:** si el turno cambió de estado entre que el admin lo vio y apretó «Cambiar» (otra pestaña, o
     el cliente cancelando en la ola 4), el segundo cambio no pisa al primero → `409` «El turno cambió mientras tanto.
     Recargá la lista.»
-12. Instalado antes de la fecha → ver decisión abierta B.
+12. Marcar `Instalado` un turno cuya fecha todavía no llegó (en hora de Argentina) → `409` «Todavía no es la fecha del
+    turno (dd/mm/aaaa): se puede marcar Instalado desde ese día.» Desde su fecha en adelante, sí. El desplegable no
+    ofrece `Instalado` antes de la fecha.
+
+**CUIT opcional para el admin** (decisión A1)
+15. Pueden existir varias cuentas sin CUIT (los admins) y el índice único sigue frenando dos cuentas con el mismo CUIT.
+    El registro de clientes sigue exigiendo un CUIT válido (pruebas de la ola 2, sin cambios).
 
 **Camino real**
 13. Navegador (local): ingreso como admin → caigo en `/admin/turnos` → veo el turno que pidió un cliente → lo paso a
@@ -98,20 +104,47 @@ Pruebas xUnit escritas primero.
   creada y la contraseña solo vive hasheada en la base. Así no queda un secreto de más dando vueltas.
 - Versión 0.5.0.
 
-## Decisiones abiertas (las decidís vos)
-- **A. CUIT del admin.** Hoy el CUIT es obligatorio y único para toda cuenta, pero el admin no es cliente.
-  - **A1 (recomendada):** el CUIT pasa a ser opcional en la base (el admin no tiene) y sigue siendo obligatorio al
-    registrarse como cliente. Requiere una migración chica (columna que acepta vacío + índice único que ignora los
-    vacíos) y que corras el script en producción, como en la ola 3.
-  - **A2:** el admin guarda un CUIT vacío. Sin migración, pero queda un dato «trucho» en la base y el índice único
-    solo permite un admin así.
-- **B. ¿Se puede marcar `Instalado` antes de la fecha del turno?**
-  - **B1 (recomendada):** no. `Instalado` solo si la fecha ya llegó (hoy o antes, en hora de Argentina). Evita marcar
-    por error un turno del mes que viene, y como `Instalado` es final, no se podría corregir.
-  - **B2:** sí, sin restricción. Más flexible si alguna vez se adelanta un trabajo.
+## Decisiones de Franco (2026-12-02)
+- Aprobó la ficha y las decisiones propuestas.
+- **A1: el CUIT pasa a ser opcional en la base.** El admin no tiene CUIT; el cliente lo sigue necesitando al registrarse.
+  Migración nueva (`CuitOpcional`): la columna acepta vacío (NULL) y el índice único ignora los vacíos. Franco corre el
+  script en producción antes de publicar.
+- **B1: `Instalado` solo desde la fecha del turno** (hoy o antes, en hora de Argentina).
+
+## Decisiones (agregadas al implementar)
+- **La lista manda `estadosPosibles`** de cada turno, calculados por la API: el desplegable de Angular muestra eso y no
+  repite las reglas. Así no puede haber un Angular que ofrezca algo que la API rechaza.
+- **El pedido de cambio lleva el estado que el admin estaba viendo** (`estadoActual`). Si no coincide con la base → 409
+  sin tocar nada; y el `UPDATE` además se condiciona a ese estado (cubre el caso de dos pedidos simultáneos).
+- **Al arrancar, la semilla corre antes de atender pedidos**; si falla (ej. la base no responde) queda en el log y la app
+  arranca igual. En las pruebas, la base se migra antes de arrancar la app, porque la semilla ya la necesita.
+- **Guards por rol en Angular:** el admin que entra a una pantalla de cliente va a `/admin/turnos` y al revés. Es
+  comodidad: la seguridad real es la API (401/403).
+- **Tabla ancha:** las pantallas de formularios siguen a 28rem; la del admin usa hasta 72rem.
 
 ## Evidencia
-(pendiente)
+- **Pruebas primero** (2026-12-02): con las clases vacías, 63 de 139 fallaron. Pasaron las 75 anteriores y 1 nueva
+  («la app arranca sin admin configurado», que con la semilla vacía ya se cumplía; queda como protección).
+- **Después del código:** `dotnet test` → 139/139 (36 de transiciones, 9 de semilla y CUIT, 19 de admin por HTTP + 75
+  anteriores).
+- **Cambios simultáneos** (criterio 11) corridos 10 veces seguidas: 10/10.
+- **Base de desarrollo:** migración `CuitOpcional` aplicada. Al arrancar, el log dice «Admin inicial creado.» y la
+  contraseña no aparece en el log (buscada en el archivo completo).
+- **Navegador, camino real** (criterio 13; Edge headless por CDP): 14/14. El admin entra y cae en `/admin/turnos`; ve
+  el turno con nombre, CUIT, teléfono, dirección y observaciones; las opciones de un turno futuro no incluyen Instalado;
+  En espera → En presupuesto → Confirmado sin pedir confirmación; filtro Confirmado muestra solo confirmados; cancelar
+  pide confirmación (si digo que no, no cambia; si digo que sí, se cancela); en el filtro Cancelado no tiene opciones;
+  el cliente ve la fecha libre otra vez en su calendario; un cliente en `/admin/turnos` vuelve a `/inicio`; consola sin
+  errores. Capturas: `evidencia/ola-5-lista.png`, `ola-5-confirmado.png`, `ola-5-cancelado.png`.
+  - La primera captura mostró la tabla cortada: el ancho de `main` (de `app.css`) le ganaba a la regla global. Se
+    corrigió y se volvió a correr: 14/14.
+- **Script de producción** `db/migraciones.sql`: simulado sobre una base descartable (script viejo → cliente con CUIT
+  → script nuevo → nuevo otra vez): sin errores; 3 migraciones; `Cuit` acepta NULL; índice con filtro
+  `([Cuit] IS NOT NULL)`; el CUIT del cliente previo se conserva; dos cuentas sin CUIT entran; un CUIT repetido se
+  rechaza.
+- Versión 0.5.0.
+- Pendiente: CI, migración en producción (Franco, SSMS), variables del admin, publicar y criterio 14.
 
 ## Próximo paso
-Franco aprueba la ficha (o la corrige) y decide A y B. Recién ahí se escriben las pruebas.
+Push y CI. Franco carga `AdminInicial__Email` y `AdminInicial__Password` en MonsterASP, aplica `db/migraciones.sql` en
+producción y publica 0.5.0.
