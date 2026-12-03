@@ -1,5 +1,5 @@
 # Como admin, veo todos los turnos y les cambio el estado
-Hito: implementado (criterios 1–13 y 15 verificados en local; falta CI y el 14, publicar).
+Hito: implementado (criterios 1–13 y 15 verificados en local y CI verde; falta el 14: publicar).
 
 ## Objetivo y alcance
 La empresa empieza a usar el sistema: el administrador entra con su cuenta, ve todos los turnos con los datos del
@@ -143,8 +143,9 @@ Pruebas xUnit escritas primero.
   `([Cuit] IS NOT NULL)`; el CUIT del cliente previo se conserva; dos cuentas sin CUIT entran; un CUIT repetido se
   rechaza.
 - Versión 0.5.0.
-- Pendiente: CI, migración en producción (Franco, SSMS), variables del admin, publicar y criterio 14.
+- **CI:** run `47006135740` verde, 139/139 (commit `c13fb77`).
+- Pendiente: migración en producción (Franco, SSMS), variables del admin, publicar y criterio 14.
 
 ## Próximo paso
-Push y CI. Franco carga `AdminInicial__Email` y `AdminInicial__Password` en MonsterASP, aplica `db/migraciones.sql` en
+Franco carga `AdminInicial__Email` y `AdminInicial__Password` en MonsterASP, aplica `db/migraciones.sql` en
 producción y publica 0.5.0.
