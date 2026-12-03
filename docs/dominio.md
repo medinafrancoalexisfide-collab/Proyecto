@@ -1,6 +1,6 @@
 # Mapa del dominio
 
-Actualizado: 2026-12-02 · commit: ola 5 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
+Actualizado: 2026-12-02 · commit: ola 4 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
 existen.
 
 ## Entidades
@@ -59,8 +59,8 @@ En espera → En presupuesto → Confirmado → Instalado
    `Confirmado`. También con índice único filtrado (`IX_Turnos_Cliente_Activo`).
 3. **Fechas pedibles:** lunes a viernes, desde mañana hasta 60 días, en hora de Argentina. Una fecha tomada **no se
    puede elegir** (el calendario la muestra deshabilitada y la API la rechaza igual).
-4. **Transiciones válidas solamente** (ver Estados). `TurnoService.CambiarEstado` es la única puerta para cambiar el
-   estado; las reglas están en `Services/TransicionesTurno.cs`. El cambio se guarda solo si el estado sigue siendo el que
+4. **Transiciones válidas solamente** (ver Estados). La única puerta para cambiar el estado es `TurnoService.Aplicar`
+   (la usan el admin, `CambiarEstado`, y el cliente, `Cancelar`); las reglas están en `Services/TransicionesTurno.cs`. El cambio se guarda solo si el estado sigue siendo el que
    se leyó: dos cambios al mismo tiempo no se pisan.
 5. **La consulta pública no muestra datos personales:** solo fecha y estado.
 6. **Un cliente solo ve y cancela sus propios turnos.** El admin ve todos.
@@ -72,8 +72,8 @@ En espera → En presupuesto → Confirmado → Instalado
 | Registrarse | Visitante | Email, contraseña, nombre, CUIT, teléfono → cuenta `Cliente` con sesión iniciada. `POST /api/auth/registro` | 2 ✔ |
 | Iniciar sesión | Cliente / admin | Email y contraseña → JWT de 60 min; 5 fallos bloquean 15 min. `POST /api/auth/login` | 2 ✔ |
 | Solicitar turno | Cliente | Elige fecha libre en el calendario, completa dirección → turno `En espera` con código. `GET /api/turnos/disponibilidad`, `POST /api/turnos` | 3 ✔ |
-| Ver mis turnos | Cliente | Lista con código, fecha y estado. | 4 |
-| Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. | 4 |
+| Ver mis turnos | Cliente | Lista con código, fecha y estado, del más nuevo al más viejo. `GET /api/turnos/mios` | 4 ✔ |
+| Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. Uno ajeno da 404 (como inexistente). `POST /api/turnos/{codigo}/cancelar` | 4 ✔ |
 | Ver todos los turnos | Admin | Lista con datos del cliente, filtrable por estado (uno, activos o todos). `GET /api/admin/turnos?estado=` | 5 ✔ |
 | Cambiar estado | Admin | Transición válida; si el turno cambió mientras tanto, 409. `PUT /api/admin/turnos/{id}/estado` | 5 ✔ |
 | Consultar estado | Cualquiera | Por código → fecha y estado. Por CUIT → fecha y estado del turno activo, o «sin turno activo». | 6 |

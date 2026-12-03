@@ -31,6 +31,17 @@ export interface TurnoPedido {
   estado: EstadoTurno;
 }
 
+export interface MiTurno {
+  codigo: string;
+  fecha: string;
+  estado: EstadoTurno;
+  direccion: string;
+  localidad: string;
+  observaciones: string | null;
+  /** Lo calcula la API: true solo en el turno activo. */
+  puedeCancelar: boolean;
+}
+
 /** Habla con /api/turnos. */
 @Injectable({ providedIn: 'root' })
 export class TurnosService {
@@ -42,5 +53,13 @@ export class TurnosService {
 
   pedir(pedido: PedidoTurno): Observable<TurnoPedido> {
     return this.http.post<TurnoPedido>('/api/turnos', pedido);
+  }
+
+  misTurnos(): Observable<MiTurno[]> {
+    return this.http.get<MiTurno[]>('/api/turnos/mios');
+  }
+
+  cancelar(codigo: string): Observable<MiTurno> {
+    return this.http.post<MiTurno>(`/api/turnos/${encodeURIComponent(codigo)}/cancelar`, null);
   }
 }

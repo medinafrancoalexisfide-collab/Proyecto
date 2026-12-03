@@ -11,13 +11,17 @@ import { mensajesDeError } from '../errores';
     @if (usuario(); as u) {
       <h1>Hola, {{ u.nombre }}</h1>
       <p>Pedí tu turno de visita e instalación. Atendemos de lunes a viernes, un cliente por día.</p>
-      <a class="boton" routerLink="/pedir-turno">Pedir turno de instalación</a>
+      <p class="acciones">
+        <a class="boton" routerLink="/pedir-turno">Pedir turno de instalación</a>
+        <a class="boton secundario" routerLink="/mis-turnos">Mis turnos</a>
+      </p>
     } @else if (error()) {
       <p class="alerta" role="alert">{{ error() }}</p>
     } @else {
       <p>Cargando…</p>
     }
   `,
+  styles: `.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; } .acciones a { margin: 0; }`,
 })
 export class InicioPagina {
   protected readonly usuario = signal<UsuarioActual | null>(null);

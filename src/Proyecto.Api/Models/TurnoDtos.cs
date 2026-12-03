@@ -20,5 +20,18 @@ public record PedirTurnoRequest(
 /// <summary>Qué días se pueden pedir. "Tomadas" no dice quién las tomó.</summary>
 public record DisponibilidadRespuesta(DateOnly Desde, DateOnly Hasta, IReadOnlyList<DateOnly> Tomadas);
 
+/// <summary>
+/// Un turno visto por su cliente. <see cref="PuedeCancelar"/> lo calcula la API (Angular no repite la regla).
+/// Sin datos del cliente: ya sabe quién es.
+/// </summary>
+public record MiTurnoRespuesta(
+    string Codigo,
+    DateOnly Fecha,
+    EstadoTurno Estado,
+    string Direccion,
+    string Localidad,
+    string? Observaciones,
+    bool PuedeCancelar);
+
 /// <summary>Confirmación del turno pedido. Código con guion (XXXX-XXXX).</summary>
 public record TurnoPedidoRespuesta(string Codigo, DateOnly Fecha, EstadoTurno Estado);

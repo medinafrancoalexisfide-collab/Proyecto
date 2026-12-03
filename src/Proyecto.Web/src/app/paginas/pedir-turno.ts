@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -22,6 +22,7 @@ import { Disponibilidad, TurnosService } from '../turnos/turnos.service';
         @if (errores().length) {
           <div class="alerta" role="alert">
             @for (e of errores(); track e) { <p>{{ e }}</p> }
+            @if (conTurnoActivo()) { <p><a routerLink="/mis-turnos">Ver mis turnos</a></p> }
           </div>
         }
 
@@ -67,6 +68,8 @@ export class PedirTurnoPagina {
   protected readonly enviando = signal(false);
   protected readonly errores = signal<string[]>([]);
   protected readonly largo = fechaLarga;
+  /** El error de "ya tenés un turno activo" trae un enlace a Mis turnos, para verlo o cancelarlo. */
+  protected readonly conTurnoActivo = computed(() => this.errores().some((e) => e.startsWith('Ya tenés un turno activo')));
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     direccion: ['', [Validators.required, Validators.maxLength(200)]],

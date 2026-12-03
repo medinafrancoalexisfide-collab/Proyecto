@@ -12,6 +12,10 @@ public static class CodigoSeguimiento
 
     public static string Generar() => RandomNumberGenerator.GetString(Alfabeto, 8);
 
+    /// <summary>Como lo escribe una persona → como se guarda: "k7qm-3xpa" → "K7QM3XPA".</summary>
+    public static string Normalizar(string escrito) =>
+        escrito.Replace("-", "").Replace(" ", "").Trim().ToUpperInvariant();
+
     /// <summary>"K7QM3XPA" → "K7QM-3XPA".</summary>
     public static string Formatear(string codigo) => $"{codigo[..4]}-{codigo[4..]}";
 }

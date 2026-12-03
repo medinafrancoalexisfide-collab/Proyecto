@@ -73,6 +73,31 @@ public class TurnoService(TurnoRepository turnos, TimeProvider reloj)
         }
     }
 
+    // ---------- Cliente: mis turnos y cancelar (ola 4) ----------
+
+    public async Task<IReadOnlyList<MiTurnoRespuesta>> MisTurnos(string clienteId) =>
+        [.. (await turnos.DeCliente(clienteId)).Select(ParaCliente)];
+
+    /// <summary>
+    /// El cliente cancela su turno activo. Un turno de otro cliente da 404, igual que uno que no existe: así nadie
+    /// puede averiguar códigos ajenos probando.
+    /// </summary>
+    public async Task<MiTurnoRespuesta> Cancelar(string clienteId, string codigo)
+    {
+        var turno = await turnos.BuscarDeCliente(clienteId, CodigoSeguimiento.Normalizar(codigo))
+            ?? throw NoExiste();
+
+        if (!TransicionesTurno.EsActivo(turno.Estado))
+            throw Conflicto($"Este turno está {Nombre(turno.Estado)} y ya no se puede cancelar.");
+
+        await Aplicar(turno, EstadoTurno.Cancelado, CalendarioTurnos.HoyEnArgentina(reloj));
+        return ParaCliente(turno);
+    }
+
+    private static MiTurnoRespuesta ParaCliente(Turno t) => new(
+        CodigoSeguimiento.Formatear(t.Codigo), t.Fecha, t.Estado, t.Direccion, t.Localidad, t.Observaciones,
+        PuedeCancelar: TransicionesTurno.EsActivo(t.Estado));
+
     // ---------- Admin (ola 5) ----------
 
     /// <summary>
@@ -86,21 +111,32 @@ public class TurnoService(TurnoRepository turnos, TimeProvider reloj)
     }
 
     /// <summary>
-    /// Única puerta para cambiar el estado de un turno (regla 4 de docs/dominio.md).
+    /// El admin cambia el estado. estadoActual es el que estaba viendo: si no coincide, alguien lo cambió antes.
+    /// Las reglas y el guardado están en Aplicar, la misma puerta que usa el cliente al cancelar.
     /// </summary>
     public async Task<TurnoAdminRespuesta> CambiarEstado(int id, CambiarEstadoRequest pedido)
     {
         var visto = pedido.EstadoActual!.Value; // [Required] ya garantiza que vinieron
         var hacia = pedido.Estado!.Value;
 
-        var turno = await turnos.BuscarConCliente(id)
-            ?? throw new ReglaNegocioException(StatusCodes.Status404NotFound, "No existe ese turno.");
+        var turno = await turnos.BuscarConCliente(id) ?? throw NoExiste();
         var hoy = CalendarioTurnos.HoyEnArgentina(reloj);
 
         if (turno.Estado != visto) throw CambioMientrasTanto();
 
         if (!TransicionesTurno.EsActivo(turno.Estado))
             throw Conflicto($"El turno está {Nombre(turno.Estado)} y ya no cambia de estado.");
+
+        await Aplicar(turno, hacia, hoy);
+        return ParaAdmin(turno, hoy);
+    }
+
+    /// <summary>
+    /// La puerta única para cambiar un estado (regla 4 de docs/dominio.md), la usan el admin y el cliente: valida la
+    /// transición y la guarda solo si el estado en la base sigue siendo el que se leyó.
+    /// </summary>
+    private async Task Aplicar(Turno turno, EstadoTurno hacia, DateOnly hoy)
+    {
         if (turno.Estado == hacia)
             throw Conflicto($"El turno ya está {Nombre(hacia)}.");
         if (!TransicionesTurno.EsValida(turno.Estado, hacia))
@@ -110,11 +146,10 @@ public class TurnoService(TurnoRepository turnos, TimeProvider reloj)
 
         var ahora = reloj.GetUtcNow();
         // El UPDATE solo se aplica si el estado sigue siendo el que leímos: si otro lo cambió en el medio, no lo pisa.
-        if (!await turnos.CambiarEstado(id, turno.Estado, hacia, ahora)) throw CambioMientrasTanto();
+        if (!await turnos.CambiarEstado(turno.Id, turno.Estado, hacia, ahora)) throw CambioMientrasTanto();
 
         turno.Estado = hacia;
         turno.ActualizadoEn = ahora;
-        return ParaAdmin(turno, hoy);
     }
 
     private static readonly string[] NombresDeEstado = Enum.GetNames<EstadoTurno>();
@@ -149,6 +184,8 @@ public class TurnoService(TurnoRepository turnos, TimeProvider reloj)
     };
 
     private static ReglaNegocioException Conflicto(string mensaje) => new(StatusCodes.Status409Conflict, mensaje);
+
+    private static ReglaNegocioException NoExiste() => new(StatusCodes.Status404NotFound, "No existe ese turno.");
 
     private static ReglaNegocioException CambioMientrasTanto() =>
         Conflicto("El turno cambió mientras tanto. Recargá la lista.");

@@ -5,7 +5,7 @@ import { NOMBRE_ESTADO, TurnoPedido } from '../turnos/turnos.service';
 
 /**
  * Confirmación después de pedir un turno. Los datos llegan en el "state" de la navegación (no en la URL).
- * Si se recarga la página ese state se pierde: en la ola 4 el cliente va a poder ver sus turnos en "Mis turnos".
+ * Si se recarga la página ese state se pierde: el turno igual se ve en "Mis turnos".
  */
 @Component({
   selector: 'app-turno-pedido',
@@ -25,7 +25,7 @@ import { NOMBRE_ESTADO, TurnoPedido } from '../turnos/turnos.service';
     } @else {
       <h1>No hay un turno para mostrar</h1>
     }
-    <p><a routerLink="/inicio">Volver al inicio</a></p>
+    <p><a routerLink="/mis-turnos">Ver mis turnos</a> · <a routerLink="/inicio">Volver al inicio</a></p>
   `,
   styles: `
     dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; }

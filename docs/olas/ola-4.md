@@ -1,5 +1,5 @@
 # Como cliente, veo mis turnos con su estado y cancelo el activo
-Hito: diseñado · espera la aprobación de Franco.
+Hito: implementado (criterios 1–9 verificados en local; falta CI y el 10, publicar).
 
 ## Objetivo y alcance
 El cliente deja de depender del admin para saber cómo va su turno o para cancelarlo: ve todos sus turnos (el activo y
@@ -77,8 +77,30 @@ Pruebas xUnit escritas primero.
   si hace falta, se agrega después.
 - Versión **0.6.0** (la versión sigue el orden de publicación, no el número de ola).
 
+## Decisiones de Franco (2026-12-02)
+- Aprobó la ficha y todas las decisiones propuestas, sin cambios.
+
+## Decisiones (agregadas al implementar)
+- **La puerta única ahora se llama `Aplicar`** (privada en `TurnoService`): valida la transición y hace el `UPDATE`
+  condicionado. `CambiarEstado` (admin) y `Cancelar` (cliente) hacen sus chequeos propios (estado visto, turno propio,
+  mensajes) y después pasan por ahí.
+- **«Pedir turno» desde Mis turnos solo aparece si no hay turno activo** (lo decide `puedeCancelar` de la API).
+
 ## Evidencia
-(pendiente)
+- **Pruebas primero** (2026-12-02): 14 de 153 fallaron (las nuevas); las 139 anteriores pasaron.
+- **Después del código:** 152/153. Falló «turno ajeno da 404 igual que uno inexistente»: la API respondía bien, pero la
+  prueba comparaba las respuestas completas y cada una trae un `traceId` distinto. Se corrigió la prueba para comparar
+  sin el `traceId` → 153/153 (14 nuevas + 139 anteriores).
+- **Cliente y admin a la vez** (criterio 8, 5 rondas por corrida) y la carrera de la ola 5, corridas 10 veces: 10/10.
+- **Navegador, camino real** (criterio 9; Edge headless por CDP): 14/14. Inicio → «Mis turnos» → mi turno En espera
+  con dirección, observaciones y «Cancelar turno»; sin «Pedir turno» mientras hay activo; cancelar pide confirmación
+  (si digo que no, no cambia; si digo que sí, queda Cancelado sin botón, con aviso y «Pedir turno»); la fecha está libre
+  en el calendario y me la vuelve a dar; Mis turnos muestra el nuevo arriba y el cancelado abajo; con turno activo, el
+  error de `/pedir-turno` trae el enlace «Ver mis turnos»; el admin lo ve Cancelado; consola sin errores. Capturas:
+  `evidencia/ola-4-mis-turnos.png`, `ola-4-cancelado.png`, `ola-4-dos-turnos.png`, `ola-4-turno-activo.png`.
+- **Sin migración:** la base no cambia (no hay script nuevo para producción).
+- Versión 0.6.0.
+- Pendiente: CI, publicar y criterio 10.
 
 ## Próximo paso
-Franco aprueba la ficha (o la corrige). Recién ahí se escriben las pruebas.
+Push y CI. Franco publica 0.6.0 (esta vez sin SSMS).

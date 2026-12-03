@@ -106,6 +106,12 @@ select:focus-visible {
   border-radius: 6px;
 }
 
+a.boton.secundario {
+  color: var(--primario);
+  background: transparent;
+  border: 1px solid var(--primario);
+}
+
 a.boton {
   display: inline-block;
   margin-top: 0.5rem;

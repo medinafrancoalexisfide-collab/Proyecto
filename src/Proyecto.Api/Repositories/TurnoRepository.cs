@@ -33,6 +33,19 @@ public class TurnoRepository(AppDbContext db)
             .ThenBy(t => t.Id)
             .ToListAsync();
 
+    /// <summary>Los turnos de un cliente, del más nuevo al más viejo.</summary>
+    public Task<List<Turno>> DeCliente(string clienteId) =>
+        db.Turnos
+            .AsNoTracking()
+            .Where(t => t.ClienteId == clienteId)
+            .OrderByDescending(t => t.Fecha)
+            .ThenByDescending(t => t.Id)
+            .ToListAsync();
+
+    /// <summary>Busca por código, pero solo entre los turnos de ese cliente (uno ajeno da null, igual que uno inexistente).</summary>
+    public Task<Turno?> BuscarDeCliente(string clienteId, string codigo) =>
+        db.Turnos.AsNoTracking().FirstOrDefaultAsync(t => t.ClienteId == clienteId && t.Codigo == codigo);
+
     public Task<Turno?> BuscarConCliente(int id) =>
         db.Turnos.AsNoTracking().Include(t => t.Cliente).FirstOrDefaultAsync(t => t.Id == id);
 
