@@ -1,6 +1,6 @@
 # Mapa del dominio
 
-Actualizado: 2026-12-02 · commit: ola 4 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
+Actualizado: 2026-12-02 · commit: ola 6 · Rutas relativas a `src/Proyecto.Api/`. Las marcadas *(a crear)* todavía no
 existen.
 
 ## Entidades
@@ -62,7 +62,8 @@ En espera → En presupuesto → Confirmado → Instalado
 4. **Transiciones válidas solamente** (ver Estados). La única puerta para cambiar el estado es `TurnoService.Aplicar`
    (la usan el admin, `CambiarEstado`, y el cliente, `Cancelar`); las reglas están en `Services/TransicionesTurno.cs`. El cambio se guarda solo si el estado sigue siendo el que
    se leyó: dos cambios al mismo tiempo no se pisan.
-5. **La consulta pública no muestra datos personales:** solo fecha y estado.
+5. **La consulta pública no muestra datos personales:** solo fecha y estado (`ConsultaRespuesta` no tiene otros campos).
+   Tiene límite de consultas por IP (`Services/LimiteConsulta.cs`).
 6. **Un cliente solo ve y cancela sus propios turnos.** El admin ve todos.
 
 ## Flujos
@@ -76,5 +77,5 @@ En espera → En presupuesto → Confirmado → Instalado
 | Cancelar turno | Cliente | Su turno activo → `Cancelado`, la fecha se libera. Uno ajeno da 404 (como inexistente). `POST /api/turnos/{codigo}/cancelar` | 4 ✔ |
 | Ver todos los turnos | Admin | Lista con datos del cliente, filtrable por estado (uno, activos o todos). `GET /api/admin/turnos?estado=` | 5 ✔ |
 | Cambiar estado | Admin | Transición válida; si el turno cambió mientras tanto, 409. `PUT /api/admin/turnos/{id}/estado` | 5 ✔ |
-| Consultar estado | Cualquiera | Por código → fecha y estado. Por CUIT → fecha y estado del turno activo, o «sin turno activo». | 6 |
+| Consultar estado | Cualquiera | Por código → fecha y estado. Por CUIT → fecha y estado del turno activo, o «sin turno activo» (igual si el CUIT no tiene cuenta). Máximo 10 por minuto por IP. `POST /api/consulta` | 6 ✔ |
 | Crear primer admin | Sistema | Al arrancar, si no hay admin, se crea con email y contraseña de configuración (`Services/SemillaAdmin.cs`). | 5 ✔ |

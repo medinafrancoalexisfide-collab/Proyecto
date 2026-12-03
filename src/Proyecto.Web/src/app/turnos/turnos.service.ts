@@ -42,7 +42,13 @@ export interface MiTurno {
   puedeCancelar: boolean;
 }
 
-/** Habla con /api/turnos. */
+/** Lo único que muestra la consulta pública. */
+export interface ResultadoConsulta {
+  fecha: string;
+  estado: EstadoTurno;
+}
+
+/** Habla con /api/turnos (y con /api/consulta, la consulta pública). */
 @Injectable({ providedIn: 'root' })
 export class TurnosService {
   private readonly http = inject(HttpClient);
@@ -53,6 +59,11 @@ export class TurnosService {
 
   pedir(pedido: PedidoTurno): Observable<TurnoPedido> {
     return this.http.post<TurnoPedido>('/api/turnos', pedido);
+  }
+
+  /** Por código o por CUIT (uno de los dos). Va en el cuerpo de un POST para que el CUIT no quede en la URL. */
+  consultar(dato: { codigo: string } | { cuit: string }): Observable<ResultadoConsulta> {
+    return this.http.post<ResultadoConsulta>('/api/consulta', dato);
   }
 
   misTurnos(): Observable<MiTurno[]> {

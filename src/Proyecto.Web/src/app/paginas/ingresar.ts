@@ -24,6 +24,7 @@ import { mensajesDeError } from '../errores';
     </form>
 
     <p>¿No tenés cuenta? <a routerLink="/registro">Creala</a></p>
+    <p>¿Solo querés saber cómo va un turno? <a routerLink="/consulta">Consultalo con el código o el CUIT</a></p>
   `,
 })
 export class IngresarPagina {

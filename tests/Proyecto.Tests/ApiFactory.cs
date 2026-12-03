@@ -52,6 +52,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:Audiencia", Audiencia);
         builder.UseSetting("AdminInicial:Email", AdminEmail);
         builder.UseSetting("AdminInicial:Password", AdminPassword);
+        // En las pruebas todos los pedidos llegan sin IP: con el límite real (10/min) se frenarían entre sí. La prueba
+        // del límite levanta su propia app con un límite bajo (ConsultaTests).
+        builder.UseSetting("Consulta:PorMinuto", "100000");
     }
 
     public async Task InitializeAsync()

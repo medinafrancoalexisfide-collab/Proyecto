@@ -1,5 +1,5 @@
 # Sin iniciar sesión, consulto fecha y estado con el código o el CUIT
-Hito: diseñado · espera la aprobación de Franco.
+Hito: implementado (criterios 1–9 verificados en local; falta CI y el 10, publicar).
 
 ## Objetivo y alcance
 Cualquier persona, sin cuenta ni sesión, consulta cómo va un turno: escribe el código de seguimiento o el CUIT y ve
@@ -79,8 +79,35 @@ Pruebas xUnit escritas primero.
   el dominio).
 - Versión **0.7.0**.
 
+## Decisiones de Franco (2026-12-02)
+- Aprobó la ficha y las decisiones propuestas.
+- **Límite: 10 consultas por minuto por IP**, como se propuso.
+
+## Decisiones (agregadas al implementar)
+- **El código se valida antes de buscar:** 8 caracteres del alfabeto sin ambiguos; si no, `400` (no gasta una consulta a
+  la base en algo que no puede existir).
+- **El límite se configura en `Services/LimiteConsulta.cs`** y responde `429` con `ProblemDetails` en español y la
+  cabecera `Retry-After: 60`. Sin IP (no debería pasar detrás de IIS), todos comparten una sola cuenta: más estricto,
+  no menos.
+- **Pruebas del límite por IP:** en las pruebas no hay IP real; un filtro **solo de pruebas** (`IpDePrueba`) la toma de
+  una cabecera para simular dos personas. La app real nunca lo registra. Las demás pruebas usan un límite muy alto para
+  no frenarse entre ellas.
+- **Pantalla con `FormsModule`** (formularios de plantilla de Angular, incluidos en Angular): son dos campos sin
+  validaciones propias, más simple que un formulario reactivo.
+
 ## Evidencia
-(pendiente)
+- **Pruebas primero** (2026-12-02): 19 de 172 fallaron (las nuevas); las 153 anteriores pasaron.
+- **Después del código:** `dotnet test` → 172/172.
+- **Navegador, camino real** (criterio 9; Edge headless por CDP, límite real de 10): 11/11. Sin sesión, «Consultar
+  turno» en la barra → por código (en minúsculas y sin guion) veo fecha y estado → la página no muestra nombre,
+  dirección ni teléfono → por CUIT (con guiones) veo el activo → CUIT sin turno y código inexistente muestran sus
+  mensajes → la consulta 10 pasa y la 11 muestra «Hiciste muchas consultas seguidas…» → en celular (390 px) no se
+  desborda → consola sin errores. Capturas: `evidencia/ola-6-por-codigo.png`, `ola-6-por-cuit.png`,
+  `ola-6-limite.png`, `ola-6-celular.png`.
+  - Con sesión, en celular, la barra ocupa dos renglones pero entra y se lee (comprobado aparte).
+- **Sin migración:** la base no cambia.
+- Versión 0.7.0.
+- Pendiente: CI, publicar y criterio 10.
 
 ## Próximo paso
-Franco aprueba la ficha (o la corrige), y confirma o cambia el límite de 10 consultas por minuto.
+Push y CI. Franco publica 0.7.0 (sin SSMS).

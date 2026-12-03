@@ -81,6 +81,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TurnoService>();
 builder.Services.AddScoped<SemillaAdmin>();
 
+// ---------- Límite de la consulta pública (por IP) ----------
+builder.Services.AddLimiteConsulta(builder.Configuration);
+
 // Los enums (ej. EstadoTurno) viajan en el JSON como texto: "EnEspera", no 0.
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -129,6 +132,7 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter(); // solo actúa en los endpoints con [EnableRateLimiting] (la consulta pública)
 
 app.MapControllers();
 

@@ -1,6 +1,7 @@
 <header>
   <a routerLink="/" class="marca">Turnos de instalación</a>
   <nav>
+    <a routerLink="/consulta">Consultar turno</a>
     @if (auth.actual(); as s) {
       <span>Hola, {{ s.nombre }}</span>
       <button type="button" class="secundario" (click)="auth.salir()">Salir</button>

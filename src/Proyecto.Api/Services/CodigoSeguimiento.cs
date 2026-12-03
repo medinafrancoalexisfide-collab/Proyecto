@@ -16,6 +16,9 @@ public static class CodigoSeguimiento
     public static string Normalizar(string escrito) =>
         escrito.Replace("-", "").Replace(" ", "").Trim().ToUpperInvariant();
 
+    /// <summary>¿Tiene la forma de un código? 8 caracteres, todos del alfabeto (ya normalizado).</summary>
+    public static bool EsValido(string normalizado) => normalizado.Length == 8 && normalizado.All(Alfabeto.Contains);
+
     /// <summary>"K7QM3XPA" → "K7QM-3XPA".</summary>
     public static string Formatear(string codigo) => $"{codigo[..4]}-{codigo[4..]}";
 }

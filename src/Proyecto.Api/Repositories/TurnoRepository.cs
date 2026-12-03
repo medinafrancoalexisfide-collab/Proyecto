@@ -46,6 +46,13 @@ public class TurnoRepository(AppDbContext db)
     public Task<Turno?> BuscarDeCliente(string clienteId, string codigo) =>
         db.Turnos.AsNoTracking().FirstOrDefaultAsync(t => t.ClienteId == clienteId && t.Codigo == codigo);
 
+    public Task<Turno?> BuscarPorCodigo(string codigo) =>
+        db.Turnos.AsNoTracking().FirstOrDefaultAsync(t => t.Codigo == codigo);
+
+    /// <summary>El turno activo del cliente con ese CUIT (o null, tenga o no cuenta).</summary>
+    public Task<Turno?> ActivoDeCuit(string cuit) =>
+        db.Turnos.AsNoTracking().FirstOrDefaultAsync(t => t.Cliente!.Cuit == cuit && Activos.Contains(t.Estado));
+
     public Task<Turno?> BuscarConCliente(int id) =>
         db.Turnos.AsNoTracking().Include(t => t.Cliente).FirstOrDefaultAsync(t => t.Id == id);
 

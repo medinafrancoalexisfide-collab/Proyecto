@@ -98,6 +98,39 @@ public class TurnoService(TurnoRepository turnos, TimeProvider reloj)
         CodigoSeguimiento.Formatear(t.Codigo), t.Fecha, t.Estado, t.Direccion, t.Localidad, t.Observaciones,
         PuedeCancelar: TransicionesTurno.EsActivo(t.Estado));
 
+    // ---------- Consulta pública (ola 6) ----------
+
+    /// <summary>
+    /// Fecha y estado de un turno, por código (cualquier estado) o por CUIT (solo el activo). Sin datos personales.
+    /// Por CUIT, "sin cuenta" y "sin turno activo" responden igual: no se revela qué CUITs son clientes.
+    /// </summary>
+    public async Task<ConsultaRespuesta> Consultar(ConsultaRequest pedido)
+    {
+        var porCodigo = !string.IsNullOrWhiteSpace(pedido.Codigo);
+        var porCuit = !string.IsNullOrWhiteSpace(pedido.Cuit);
+        if (porCodigo == porCuit)
+            throw new ReglaNegocioException(StatusCodes.Status400BadRequest, "Consultá por código o por CUIT.");
+
+        Turno? turno;
+        if (porCodigo)
+        {
+            var codigo = CodigoSeguimiento.Normalizar(pedido.Codigo!);
+            if (!CodigoSeguimiento.EsValido(codigo))
+                throw new ReglaNegocioException(StatusCodes.Status400BadRequest, "El código tiene 8 caracteres, por ejemplo K7QM-3XPA.");
+            turno = await turnos.BuscarPorCodigo(codigo)
+                ?? throw new ReglaNegocioException(StatusCodes.Status404NotFound, "No encontramos un turno con ese código.");
+        }
+        else
+        {
+            if (!CuitValidador.EsValido(pedido.Cuit!))
+                throw new ReglaNegocioException(StatusCodes.Status400BadRequest, "El CUIT no es válido.");
+            turno = await turnos.ActivoDeCuit(CuitValidador.Normalizar(pedido.Cuit!))
+                ?? throw new ReglaNegocioException(StatusCodes.Status404NotFound, "No hay un turno activo para ese CUIT.");
+        }
+
+        return new ConsultaRespuesta(turno.Fecha, turno.Estado);
+    }
+
     // ---------- Admin (ola 5) ----------
 
     /// <summary>
