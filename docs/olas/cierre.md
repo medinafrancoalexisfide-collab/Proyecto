@@ -78,7 +78,12 @@ Afuera: funciones nuevas. La ola 7 (deploy desde Actions) sigue opcional y apart
   - HSTS con `UseHsts` fuera de desarrollo (en desarrollo no: el navegador recordaría HTTPS para localhost).
 - Versión 0.8.0.
 - **CI:** run `47103553820` verde, 179/179 (commit `fbedc5c`).
+- **Producción** (Franco publicó 0.8.0, 2026-12-03). Criterio 4, comprobado desde afuera:
+  - `/api/salud` → 0.8.0. Por HTTPS: `Strict-Transport-Security: max-age=2592000`, `Referrer-Policy: no-referrer`
+    y la CSP. `http://` sigue redirigiendo (307) a `https://`.
+  - Login con un email inventado (no bloquea cuentas reales): intentos 1–10 → 401; 11 y 12 → 429 «Hiciste muchos
+    intentos seguidos…» con `Retry-After: 60`. La consulta desde la misma IP sigue respondiendo (404 con código
+    inventado): contadores separados.
 
 ## Próximo paso
-Franco publica 0.8.0 (sin cambios en la base). Después compruebo desde afuera las cabeceras y el límite del login
-(criterio 4), y Franco hace la prueba final (criterio 5) y resuelve H7 y H8 (criterio 6).
+Franco hace la prueba final (criterio 5) y resuelve H7 y H8 (criterio 6).
