@@ -1,5 +1,5 @@
 # Como cliente, veo mis turnos con su estado y cancelo el activo
-Hito: implementado (criterios 1–9 verificados en local y CI verde; falta el 10: publicar).
+Hito: verificado (criterios 1–10) · espera la aceptación de Franco. «Integrado» lo marca Franco.
 
 ## Objetivo y alcance
 El cliente deja de depender del admin para saber cómo va su turno o para cancelarlo: ve todos sus turnos (el activo y
@@ -101,7 +101,12 @@ Pruebas xUnit escritas primero.
 - **Sin migración:** la base no cambia (no hay script nuevo para producción).
 - Versión 0.6.0.
 - **CI:** run `47018757020` verde, 153/153 (commit `9be432e`).
-- Pendiente: publicar y criterio 10.
+- **Producción** (Franco publicó 0.6.0, 2026-12-02). Comprobado desde afuera: `/api/salud` → 0.6.0;
+  `/api/turnos/mios` y `POST /api/turnos/{codigo}/cancelar` sin token → 401; `/mis-turnos` sirve Angular con la pantalla
+  nueva. (Un primer `curl` al cancelar dio 411: era `curl`, que mandó un POST sin `Content-Length` y lo frenó el
+  servidor web; con `Content-Length: 0` → 401. El navegador sí lo manda: la cancelación de Franco funcionó.)
+- **Criterio 10** (Franco, en producción, con su cuenta): ve los turnos que pidió en «Mis turnos», canceló el activo y
+  quedó «Cancelado».
 
 ## Próximo paso
-Franco publica 0.6.0 (esta vez sin SSMS).
+Franco acepta (o no) la ola 4 y elige la próxima: 6 (consulta pública) o el cierre.
