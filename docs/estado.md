@@ -89,4 +89,4 @@ Si algún día se retoma: elegir una idea de «Cambios propuestos», escribir su
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 
-Sitio: `turnosaires.runasp.net` (MonsterASP `site113731`). Repo: `medinafrancoalexisfide-collab/Proyecto` (privado).
+Sitio: `turnosaires.runasp.net` (MonsterASP `site113731`). Repo: `medinafrancoalexisfide-collab/Proyecto` (**público** desde el 2026-12-03, decisión de Franco tras revisar el historial: sin secretos ni emails personales).
