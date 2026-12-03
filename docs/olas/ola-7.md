@@ -1,5 +1,5 @@
 # Publico una versión nueva con un botón en GitHub Actions
-Hito: diseñado · ficha aprobada por Franco (2026-12-03) · en curso.
+Hito: verificado · falta que Franco acepte la ola. «Integrado» lo marca Franco.
 
 ## Objetivo y alcance
 Hoy publicar son 6 comandos en la terminal de Franco. La ola 7 lo convierte en **un botón**: en GitHub → Actions →
@@ -90,6 +90,19 @@ real del workflow y el sitio publicado.
 - **CI** con el `ci.yml` nuevo: run `47108798029` verde, 179/179 (commit `0775adc`).
 - **El freno funciona** (run `47109206818`, lanzado con «Todavía no»): «Controles antes de empezar» falló con «Primero
   aplicá las migraciones en SSMS…»; Pruebas y Publicar quedaron *skipped*; el sitio siguió en 0.8.0.
+- **Criterio 7, primera publicación con el botón** (Franco, 2026-12-03: 2FA confirmado, cargó `MONSTER_PASS` y lanzó
+  «Publicar» con «No hay migraciones nuevas»). Run `47110044218`, verde, unos 4 minutos y medio:
+  - Controles: 3 s. Pruebas: 179/179 (2 min 13 s). Publicar en Windows: 1 min 51 s.
+  - Web Deploy: «Total changes: 42 (0 added, 28 deleted, 14 updated)». La comprobación final respondió 0.9.0 al
+    primer intento.
+  - La clave aparece solo como `MONSTER_PASS: ***` en el log.
+  - Desde afuera: `/api/salud` → 0.9.0; el `main-*.js` que pide `index.html` responde 200; `/admin/turnos` y
+    `/consulta` sirven Angular; HSTS sigue presente.
+- **Los 28 archivos borrados:** eran copias comprimidas (`.br` y `.gz`) que se habían ido acumulando en la carpeta de
+  publicación de la compu de Franco, incluidas versiones viejas de `main-*.js` (del 2026-12-02) que ya no existían.
+  La app sirve archivos con `UseStaticFiles`, que **no** usa esas copias (la compresión la hace IIS: pedido con
+  `Accept-Encoding: br` → 153 KB en vez de 342 KB). La máquina de GitHub arranca limpia cada vez, así que publica
+  solo lo necesario: es una mejora, no una pérdida.
 
 ## Próximo paso
-Franco confirma el 2FA, carga el secreto `MONSTER_PASS` y aprieta el botón para la 0.9.0 (criterio 7).
+Franco acepta (o no) la ola 7. Con eso el plan queda completo.
