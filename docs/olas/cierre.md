@@ -1,5 +1,5 @@
 # Cierre: suite completa, revisión de seguridad y prueba final en producción
-Hito: verificado (criterios 1–7 con evidencia) · falta que Franco acepte el Cierre. «Integrado» lo marca Franco.
+Hito: verificado · Cierre aceptado por Franco (2026-12-03). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 Cerrar el plan con tres cosas:
@@ -98,4 +98,4 @@ Afuera: funciones nuevas. La ola 7 (deploy desde Actions) sigue opcional y apart
   el plan cerrado y la deuda que queda.
 
 ## Próximo paso
-Franco acepta (o no) el Cierre. Después: ficha de la ola 7 (opcional), para aprobar antes de escribir código.
+Ola 7 (opcional): ficha `docs/olas/ola-7.md`, para aprobar antes de escribir código.
