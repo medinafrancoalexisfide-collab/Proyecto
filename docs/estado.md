@@ -2,7 +2,7 @@
 
 Única fuente del estado. Es lo primero que se lee al retomar.
 
-Actualizado: 2026-12-02
+Actualizado: 2026-12-03
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ Estados de una ola: propuesta → aprobada → en curso → entregada → **acep
 | 5 | Como admin, veo todos los turnos y les cambio el estado | 3 | aceptada (Franco, 2026-12-02) · ficha `docs/olas/ola-5.md` |
 | 6 | Sin iniciar sesión, consulto fecha y estado con el código o el CUIT | 3 | aceptada (Franco, 2026-12-03) · ficha `docs/olas/ola-6.md` |
 | 7 | Publico una versión nueva con un botón en GitHub Actions | 1 | propuesta (opcional) |
-| Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | en curso · ficha `docs/olas/cierre.md` |
+| Cierre | Suite completa, revisión de seguridad y prueba en producción | 4, 5, 6 | entregada (falta que Franco acepte) · ficha `docs/olas/cierre.md` |
 
 Las olas 4, 5 y 6 no dependen entre sí: el orden entre ellas lo elige Franco.
 
@@ -67,6 +67,7 @@ Ninguna por ahora.
 
 | Idea | De dónde sale | Estado | Qué movería |
 |---|---|---|---|
+| Aclarar en «Cambiar a» del admin por qué no aparece Instalado (ej. «Instalado: desde el 10/12») | Franco, en la prueba final del Cierre (2026-12-03) | **Para más adelante.** | Solo Angular (`admin/admin-turnos.ts`); la regla B1 ya la protege la API. |
 | Varios turnos activos por cliente (ej. varios equipos, uno que llega más tarde por envío) | Franco, al probar la ola 3 (2026-12-02) | **Por ahora se deja así.** Reabre la decisión cerrada «un turno activo por cliente». | Regla 2 de `docs/dominio.md` (pasa a «hasta N» o sin límite); migración que quita `IX_Turnos_Cliente_Activo` (el tope N quedaría en el servicio); consulta por CUIT (ola 6) devuelve una lista; cancelar (ola 4) elige cuál turno. |
 
 ## Deuda consciente
@@ -74,12 +75,15 @@ Ninguna por ahora.
 | Deuda | Motivo |
 |---|---|
 | JWT sin refresh token; vence a los 60 min | Menos código y menos superficie mientras aprendemos. Se revisa si molesta en el uso. |
-| `AdminInicial__Password` sigue en el panel de MonsterASP después de crear el admin | Franco la deja como recordatorio (2026-12-02). Ojo: cambiarla **no** cambia la contraseña del admin (la semilla no toca un admin existente). Plan: guardarla en un gestor de contraseñas y borrar la variable. |
+| Sin recuperación de contraseña (no hay emails) | Fuera de alcance. Si el admin olvida la suya, hay que resetearla en la base con cuidado. |
+| Hosting gratis: 256 MB, sin emails, contadores del límite en memoria | Límites de MonsterASP gratis (ver `CLAUDE.md`). Si la app se reinicia, el límite por IP vuelve a cero: solo regala un minuto. |
+| Un error de JSON mal formado responde en inglés (H5) y `X-Powered-By` visible (H4) | Decidido dejarlo así en el Cierre: no filtra datos. |
+| Riesgo aceptado: bloquear la cuenta de otro fallando 5 veces su login (H6) | Costo del bloqueo de Identity; el límite por IP lo frena en ritmo. |
 
 ## Próximo paso
 
-Cierre: correcciones H1–H3 hechas (179/179); falta CI, publicar 0.8.0 y la prueba final (`docs/olas/cierre.md`).
-Después, la ola 7.
+**Plan cerrado del lado del agente:** olas 0–6 aceptadas y el Cierre entregado con todos sus criterios (0.8.0 en
+producción, 179/179 en CI). Falta que Franco acepte el Cierre. Después, la ola 7 (opcional): primero su ficha.
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

@@ -1,5 +1,5 @@
 # Cierre: suite completa, revisión de seguridad y prueba final en producción
-Hito: implementado (H1–H3 con pruebas en verde; falta CI, publicar y la prueba final).
+Hito: verificado (criterios 1–7 con evidencia) · falta que Franco acepte el Cierre. «Integrado» lo marca Franco.
 
 ## Objetivo y alcance
 Cerrar el plan con tres cosas:
@@ -37,8 +37,8 @@ Afuera: funciones nuevas. La ola 7 (deploy desde Actions) sigue opcional y apart
 | H4 | Menor | IIS agrega `X-Powered-By: ASP.NET` (dice con qué está hecho el sitio). | **Dejar así**: esconderlo no protege de nada real y pide un `web.config` propio. |
 | H5 | Menor | Un JSON roto responde mensajes técnicos en inglés. No filtra datos y Angular nunca manda JSON roto. | **Dejar así.** |
 | H6 | Menor | Quien sepa el email de un cliente puede bloquearle la cuenta 15 minutos fallando 5 veces. Es el costo conocido del bloqueo de Identity. | **Aceptar** (H1 lo frena en ritmo). Anotar como riesgo conocido. |
-| H7 | Pendiente de Franco | `AdminInicial__Password` sigue en el panel de MonsterASP (deuda ya anotada). | Guardarla en un gestor de contraseñas y **borrar la variable**. |
-| H8 | Pendiente de Franco | Acceso remoto de la base: tiene que estar **Disabled** cuando no se usa SSMS. | Franco lo revisa en el panel. |
+| H7 | **Resuelto** (Franco, 2026-12-03) | `AdminInicial__Password` seguía en el panel de MonsterASP. | Franco guardó la clave aparte y **borró la variable**. |
+| H8 | **Resuelto** (Franco, 2026-12-03) | Acceso remoto de la base: tiene que estar **Disabled** cuando no se usa SSMS. | Franco lo dejó en **Disabled**. |
 | — | Aceptado antes | Token en `localStorage` y `'unsafe-inline'` en estilos. | Ya decidido en `CLAUDE.md` (mitigado con CSP y el escape de Angular). |
 
 ## Criterios
@@ -84,6 +84,18 @@ Afuera: funciones nuevas. La ola 7 (deploy desde Actions) sigue opcional y apart
   - Login con un email inventado (no bloquea cuentas reales): intentos 1–10 → 401; 11 y 12 → 429 «Hiciste muchos
     intentos seguidos…» con `Retry-After: 60`. La consulta desde la misma IP sigue respondiendo (404 con código
     inventado): contadores separados.
+- **Criterio 5, prueba final** (Franco, 2026-12-03, con sus cuentas en producción): pidió un turno → el admin lo pasó
+  a Confirmado → la consulta sin sesión mostró Confirmado → en «Mis turnos» figuraba Confirmado y lo canceló → el
+  admin lo vio Cancelado y la fecha volvió a estar libre. «Funciona todo».
+  - Observación de Franco: en un turno Confirmado, «Cambiar a» solo ofrecía Cancelado, no Instalado. **Es la regla
+    B1 de la ola 5** (Instalado solo desde la fecha del turno; el turno era futuro). Y el filtro «Instalado» de arriba
+    solo *muestra* turnos en ese estado, no cambia nada. Como un turno se pide desde mañana, Instalado se ve en
+    producción recién el día de un turno. Franco decidió anotar como idea una aclaración en pantalla
+    («Instalado: desde el dd/mm»), **para más adelante** (ver `docs/estado.md`).
+- **Criterio 6:** Franco borró `AdminInicial__Password` del panel (H7) y dejó el acceso remoto de la base en Disabled
+  (H8).
+- **Criterio 7:** README final (qué hace, sitio, cómo correrlo, probar y publicar, seguridad) y `docs/estado.md` con
+  el plan cerrado y la deuda que queda.
 
 ## Próximo paso
-Franco hace la prueba final (criterio 5) y resuelve H7 y H8 (criterio 6).
+Franco acepta (o no) el Cierre. Después: ficha de la ola 7 (opcional), para aprobar antes de escribir código.

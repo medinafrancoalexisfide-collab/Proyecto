@@ -14,6 +14,8 @@ turnos de visita e instalación a domicilio, y un administrador los gestiona.
 
 No hace: pagos, emails, notificaciones ni catálogo de productos.
 
+Publicado en https://turnosaires.runasp.net (MonsterASP.NET, plan gratis).
+
 ## Tecnologías
 
 | Parte | Tecnología |
@@ -65,13 +67,24 @@ npm start
 
 Abrí http://localhost:4200.
 
-**Publicación** (compila Angular y arma el paquete en `publicacion/`):
+**Publicación:** se publica a mano con Web Deploy desde la terminal (la clave se pide en una ventana y no queda en el
+repo): paso a paso en [docs/deploy.md](docs/deploy.md). Las migraciones de la base se aplican aparte, con el script
+`db/migraciones.sql` en SSMS (también en `docs/deploy.md`).
+
+Para solo armar el paquete en una carpeta, sin subirlo:
 
 ```bash
 dotnet publish src/Proyecto.Api -c Release -o publicacion
 ```
 
-Cómo subirlo a MonsterASP: [docs/deploy.md](docs/deploy.md).
+## Seguridad (resumen)
+
+- Secretos (base, clave JWT, admin inicial) en `user-secrets` local y en variables del panel de MonsterASP; nunca en
+  el repo.
+- Login con Identity + JWT de 60 minutos; bloqueo tras 5 intentos fallidos; roles `Cliente` y `Administrador`.
+- Límite de 10 pedidos por minuto por IP en registro + login y, aparte, en la consulta pública.
+- HTTPS con HSTS (30 días), Content-Security-Policy y `Referrer-Policy: no-referrer`.
+- Revisión completa y decisiones en [docs/olas/cierre.md](docs/olas/cierre.md).
 
 ## Estructura
 
@@ -86,7 +99,9 @@ docs/                  Dominio, estado del plan y fichas de cada ola
 
 - [CLAUDE.md](CLAUDE.md): reglas del proyecto y decisiones tomadas.
 - [docs/dominio.md](docs/dominio.md): entidades, estados y reglas de negocio.
-- [docs/estado.md](docs/estado.md): plan de olas y en qué punto estamos.
+- [docs/estado.md](docs/estado.md): plan de olas, en qué punto estamos y la deuda que queda.
+- [docs/deploy.md](docs/deploy.md): cómo publicar y aplicar migraciones.
+- [docs/olas/](docs/olas/): una ficha por ola, con sus decisiones y la evidencia.
 
 ## Método de trabajo
 
