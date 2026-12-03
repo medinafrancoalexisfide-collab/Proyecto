@@ -1,0 +1,42 @@
+# Ola 7, criterio 1: diagnóstico SIN clave. No publica nada.
+# Mira si el runner Windows de GitHub trae Web Deploy y si llega al puerto de Web Deploy de MonsterASP.
+# Se borra cuando termina el diagnóstico.
+name: Diagnóstico deploy (temporal)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostico:
+    runs-on: windows-latest
+    steps:
+      - name: ¿Está Web Deploy instalado?
+        shell: pwsh
+        run: |
+          $rutas = @(
+            "$env:ProgramFiles\IIS\Microsoft Web Deploy V3\msdeploy.exe",
+            "${env:ProgramFiles(x86)}\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          )
+          foreach ($r in $rutas) { "{0} -> {1}" -f $r, (Test-Path $r) }
+          Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\IIS Extensions\MSDeploy\*" -ErrorAction SilentlyContinue |
+            Select-Object PSChildName, Version, InstallPath | Format-List
+
+      - name: ¿Llega al puerto 8172 de MonsterASP?
+        shell: pwsh
+        run: |
+          $t = Test-NetConnection site113731.siteasp.net -Port 8172 -WarningAction SilentlyContinue
+          "Dirección: $($t.RemoteAddress)  TCP abierto: $($t.TcpTestSucceeded)"
+
+      - name: ¿Responde el servicio de Web Deploy? (sin clave → se espera 401)
+        shell: pwsh
+        run: |
+          try {
+            $r = Invoke-WebRequest https://site113731.siteasp.net:8172/msdeploy.axd -Method Get -TimeoutSec 30
+            "Estado: $($r.StatusCode)"
+          } catch {
+            $c = $_.Exception.Response.StatusCode
+            if ($c) { "Estado: $([int]$c) ($c)" } else { "Error: $($_.Exception.Message)" }
+          }

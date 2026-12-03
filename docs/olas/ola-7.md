@@ -1,5 +1,5 @@
 # Publico una versión nueva con un botón en GitHub Actions
-Hito: diseñado · falta que Franco apruebe la ficha.
+Hito: diseñado · ficha aprobada por Franco (2026-12-03) · en curso.
 
 ## Objetivo y alcance
 Hoy publicar son 6 comandos en la terminal de Franco. La ola 7 lo convierte en **un botón**: en GitHub → Actions →
@@ -67,8 +67,17 @@ real del workflow y el sitio publicado.
 - La publicación manual (6 comandos) **queda como plan B**, por si GitHub o el puerto fallan algún día.
 - Versión **0.9.0**, para que la primera publicación desde Actions se distinga en `/api/salud`.
 
+## Decisiones de Franco (2026-12-03)
+- Preguntó si era seguro. Respuesta: el riesgo no desaparece, se muda de «su compu» a «su cuenta de GitHub»; aceptable
+  para un repo privado con un solo dueño, **con dos agregados**, aprobados:
+  - **Requisito:** la cuenta de GitHub de Franco con verificación en dos pasos (2FA) activada **antes** de cargar el
+    secreto `MONSTER_PASS`.
+  - **Permisos mínimos** en el workflow (`permissions: contents: read`): aunque algo saliera mal, no puede modificar
+    el repo.
+- Aprobó hacer la ola «total este proyecto es de prueba»: el valor principal es aprender CI/CD.
+
 ## Evidencia
 (vacía: se completa al implementar)
 
 ## Próximo paso
-Franco aprueba (o cambia) la ficha. Después: el diagnóstico sin clave (criterio 1).
+Diagnóstico sin clave (criterio 1). En paralelo, Franco confirma el 2FA de GitHub.
