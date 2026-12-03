@@ -83,7 +83,7 @@ Ninguna por ahora.
 ## Próximo paso
 
 **Plan cerrado:** olas 0–6 y el Cierre aceptados (0.8.0 en producción, 179/179 en CI).
-Ola 7 en curso: diagnóstico sin clave (`docs/olas/ola-7.md`).
+Ola 7 implementada: falta que Franco cargue el secreto y publique 0.9.0 con el botón (`docs/olas/ola-7.md`).
 
 HTTPS: **activo** desde el 2026-12-02 (comprobado: certificado Let's Encrypt `*.runasp.net` válido).
 

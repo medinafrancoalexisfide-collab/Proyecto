@@ -87,6 +87,9 @@ real del workflow y el sitio publicado.
   `contents: read`, `concurrency`, reutiliza `ci.yml` con `workflow_call`, publica en Windows, controla la clave sin
   mostrarla y comprueba la versión al final). `ci.yml` ahora también tiene `permissions: contents: read`.
   Versión 0.9.0. `docs/deploy.md`: el botón como forma principal y la terminal como plan B.
+- **CI** con el `ci.yml` nuevo: run `47108798029` verde, 179/179 (commit `0775adc`).
+- **El freno funciona** (run `47109206818`, lanzado con «Todavía no»): «Controles antes de empezar» falló con «Primero
+  aplicá las migraciones en SSMS…»; Pruebas y Publicar quedaron *skipped*; el sitio siguió en 0.8.0.
 
 ## Próximo paso
-Diagnóstico sin clave (criterio 1). En paralelo, Franco confirma el 2FA de GitHub.
+Franco confirma el 2FA, carga el secreto `MONSTER_PASS` y aprieta el botón para la 0.9.0 (criterio 7).
