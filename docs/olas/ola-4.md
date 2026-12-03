@@ -1,5 +1,5 @@
 # Como cliente, veo mis turnos con su estado y cancelo el activo
-Hito: implementado (criterios 1–9 verificados en local; falta CI y el 10, publicar).
+Hito: implementado (criterios 1–9 verificados en local y CI verde; falta el 10: publicar).
 
 ## Objetivo y alcance
 El cliente deja de depender del admin para saber cómo va su turno o para cancelarlo: ve todos sus turnos (el activo y
@@ -100,7 +100,8 @@ Pruebas xUnit escritas primero.
   `evidencia/ola-4-mis-turnos.png`, `ola-4-cancelado.png`, `ola-4-dos-turnos.png`, `ola-4-turno-activo.png`.
 - **Sin migración:** la base no cambia (no hay script nuevo para producción).
 - Versión 0.6.0.
-- Pendiente: CI, publicar y criterio 10.
+- **CI:** run `47018757020` verde, 153/153 (commit `9be432e`).
+- Pendiente: publicar y criterio 10.
 
 ## Próximo paso
-Push y CI. Franco publica 0.6.0 (esta vez sin SSMS).
+Franco publica 0.6.0 (esta vez sin SSMS).
