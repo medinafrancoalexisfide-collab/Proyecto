@@ -144,7 +144,12 @@ Pruebas xUnit escritas primero.
   rechaza.
 - Versión 0.5.0.
 - **CI:** run `47006135740` verde, 139/139 (commit `c13fb77`).
-- Pendiente: migración en producción (Franco, SSMS), variables del admin, publicar y criterio 14.
+- **Producción** (Franco, 2026-12-02): variables `AdminInicial__Email` y `AdminInicial__Password` cargadas, `db/migraciones.sql`
+  aplicado en SSMS y 0.5.0 publicada con Web Deploy. Comprobado desde afuera (sin escribir datos): `/api/salud` → 0.5.0;
+  `/api/admin/turnos` sin token o con token falso → 401; `/api/turnos/disponibilidad` sin token → 401; login con email
+  inexistente → 401 (la base conecta); `/admin/turnos` sirve Angular y el JS publicado incluye la pantalla nueva;
+  `/api/nada` → 404; cabeceras CSP y nosniff presentes.
+- Pendiente: criterio 14 (Franco, en producción, con la cuenta del admin).
 
 ## Próximo paso
 Franco carga `AdminInicial__Email` y `AdminInicial__Password` en MonsterASP, aplica `db/migraciones.sql` en
