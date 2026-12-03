@@ -1,5 +1,5 @@
 # Como admin, veo todos los turnos y les cambio el estado
-Hito: verificado (criterios 1–15) · espera la aceptación de Franco. «Integrado» lo marca Franco.
+Hito: verificado · ola aceptada por Franco (2026-12-02). «Integrado» sin marcar: lo marca Franco.
 
 ## Objetivo y alcance
 La empresa empieza a usar el sistema: el administrador entra con su cuenta, ve todos los turnos con los datos del
